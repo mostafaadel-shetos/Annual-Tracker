@@ -1004,6 +1004,235 @@
         </section>
       </div>
 
+      <!-- AGENT SUB-TAB 3: REQUESTS & SWAPS (RESTORED) -->
+      <div id="emp-subtab-requests" class="hidden space-y-6 animate-view-in">
+        <!-- Top Forms Grid: Annual Leave + Same-LOB Shift/Off Swap -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <!-- Card 1: Annual Leave Request -->
+          <section class="glass-panel p-6 sm:p-7 space-y-5 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+                <div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Annual Leave Only</span>
+                  <h3 class="req-card-title font-extrabold text-white mt-2">Request Annual Leave</h3>
+                  <p class="req-card-desc text-slate-300 mt-1">Submit an Annual Leave request directly to Workforce (approved days deduct automatically from your balance).</p>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-right shrink-0">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Available Balance</span>
+                  <strong id="req-available-balance-pill" class="text-xl font-extrabold font-mono text-emerald-400">0</strong>
+                </div>
+              </div>
+
+              <form id="agent-leave-request-form" onsubmit="submitAgentLeaveRequest(event); return false;" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label for="req-leave-start" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Start Date</label>
+                    <input type="date" id="req-leave-start" required onchange="autoCalculateLeaveRequestDays()" class="w-full glass-input font-mono" />
+                  </div>
+                  <div>
+                    <label for="req-leave-end" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">End Date</label>
+                    <input type="date" id="req-leave-end" required onchange="autoCalculateLeaveRequestDays()" class="w-full glass-input font-mono" />
+                  </div>
+                  <div>
+                    <label for="req-leave-days" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Total Days</label>
+                    <input type="number" id="req-leave-days" step="0.5" min="0.5" value="1" required class="w-full glass-input font-mono font-bold text-cyan-300" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="req-leave-notes" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Reason / Notes (Optional)</label>
+                  <input type="text" id="req-leave-notes" placeholder="e.g., Planned annual vacation or university exam schedule..." class="w-full glass-input" />
+                </div>
+
+                <!-- Optional Exam / University Screenshot Upload -->
+                <div class="space-y-2">
+                  <span class="req-field-label block font-bold uppercase text-slate-300">Supporting Screenshot (Exam / University Proof — Optional)</span>
+                  <div class="flex flex-wrap items-center gap-3">
+                    <label id="req-leave-attachment-label" class="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-dashed border-cyan-400/35 text-sm text-slate-200 cursor-pointer transition truncate">
+                      <i class="fa-solid fa-image text-cyan-400 mr-2"></i>Upload exam screenshot or schedule image...
+                      <input type="file" id="req-leave-attachment" accept="image/*"
+                        onchange="handleRequestImageSelection('req-leave-attachment', 'req-leave-attachment-label', 'req-leave-attachment-preview', 'leave')"
+                        class="hidden" />
+                    </label>
+                  </div>
+                  <div id="req-leave-attachment-preview" class="hidden flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img id="req-leave-attachment-thumb" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0" />
+                      <span id="req-leave-attachment-name" class="text-xs text-slate-200 font-mono truncate">screenshot.png</span>
+                    </div>
+                    <button type="button" onclick="clearRequestImageSelection('req-leave-attachment', 'req-leave-attachment-label', 'req-leave-attachment-preview', 'leave')"
+                      class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 shrink-0">
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button type="submit" class="btn-primary-gradient req-submit-btn flex-1 font-bold rounded-xl shadow-lg inline-flex items-center justify-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Submit Annual Leave Request</span>
+                  </button>
+                  <button type="button" onclick="openLeaveRequestEmailClient()"
+                    class="req-submit-btn px-4 font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/15 inline-flex items-center justify-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-envelope text-cyan-400"></i>
+                    <span>Open Email</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Card 2: Same-LOB Shift / Off Day Swap Request -->
+          <section class="glass-panel p-6 sm:p-7 space-y-5 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">Same-LOB Rule Active</span>
+                    <span id="swap-lob-rule-pill" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-white/10 text-white">LOB: —</span>
+                  </div>
+                  <h3 class="req-card-title font-extrabold text-white mt-2">Shift / Off Day Swap Request</h3>
+                  <p class="req-card-desc text-slate-300 mt-1">Swaps are restricted strictly to colleagues within your same LOB, automatically CC'ing your Team Lead &amp; Workforce.</p>
+                </div>
+              </div>
+
+              <form id="agent-swap-request-form" onsubmit="submitAgentSwapRequest(event); return false;" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="swap-type-select" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Swap Category</label>
+                    <select id="swap-type-select" class="w-full glass-input">
+                      <option value="Shift Swap">Shift Swap</option>
+                      <option value="Off Day Swap">Off Day Swap</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="swap-colleague-select" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Same-LOB Colleague</label>
+                    <select id="swap-colleague-select" required onchange="onSwapColleagueChange()" class="w-full glass-input">
+                      <option value="">Select same-LOB colleague...</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="swap-my-date" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">My Shift / Off Date</label>
+                    <input type="text" id="swap-my-date" required placeholder="e.g., Dec 05 (8 AM - 5 PM)" class="w-full glass-input" />
+                  </div>
+                  <div>
+                    <label for="swap-partner-date" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Colleague's Shift / Off Date</label>
+                    <input type="text" id="swap-partner-date" required placeholder="e.g., Dec 06 (5 PM - 2 AM)" class="w-full glass-input" />
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1.5 text-xs sm:text-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-400 font-semibold">To Colleague:</span>
+                    <span id="swap-to-email-preview" class="font-mono text-cyan-300 truncate">Select colleague above</span>
+                  </div>
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-slate-400 font-semibold shrink-0">Auto-CC (Lead &amp; WFM):</span>
+                    <span id="swap-cc-email-preview" class="font-mono text-slate-300 text-right break-all">—</span>
+                  </div>
+                </div>
+
+                <div class="pt-2">
+                  <button type="submit" class="btn-primary-gradient req-submit-btn w-full font-bold rounded-xl shadow-lg inline-flex items-center justify-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-repeat"></i>
+                    <span>Submit Swap &amp; Open Email</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <!-- Card 3: Shift Preference Request (3 Exact Shifts + University Screenshot Upload) -->
+        <section class="glass-panel p-6 sm:p-7 space-y-5">
+          <div class="border-b border-white/10 pb-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-400/30">Schedule Preference</span>
+            <h3 class="req-card-title font-extrabold text-white mt-2">Shift Preference Request</h3>
+            <p class="req-card-desc text-slate-300 mt-1">Select your preferred shift window from the 3 active operational shifts, preferred days off, and upload university exam proof if applicable.</p>
+          </div>
+
+          <form id="agent-shift-pref-form" onsubmit="submitShiftPreferenceRequest(event); return false;" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="pref-shift-window" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Preferred Shift Timing</label>
+                <select id="pref-shift-window" required class="w-full glass-input">
+                  <option value="1:00 AM to 10:00 AM">1:00 AM to 10:00 AM</option>
+                  <option value="8:00 AM to 5:00 PM" selected>8:00 AM to 5:00 PM</option>
+                  <option value="5:00 PM to 2:00 AM">5:00 PM to 2:00 AM</option>
+                </select>
+              </div>
+              <div>
+                <label for="pref-off-days" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Preferred Days Off</label>
+                <input type="text" id="pref-off-days" required placeholder="e.g., Friday & Saturday" class="w-full glass-input" />
+              </div>
+              <div>
+                <label for="pref-effective-from" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Effective From Date</label>
+                <input type="date" id="pref-effective-from" required class="w-full glass-input font-mono" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+              <div>
+                <label for="pref-notes" class="req-field-label block font-bold uppercase text-slate-300 mb-1.5">Reason / University Schedule Notes</label>
+                <input type="text" id="pref-notes" placeholder="e.g., University classes / midterm exams schedule..." class="w-full glass-input" />
+              </div>
+
+              <div class="space-y-2">
+                <span class="req-field-label block font-bold uppercase text-slate-300">University Exam Screenshot (Optional)</span>
+                <label id="pref-attachment-label" class="block w-full px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-dashed border-purple-400/35 text-sm text-slate-200 cursor-pointer transition truncate">
+                  <i class="fa-solid fa-image text-purple-300 mr-2"></i>Upload university exam screenshot...
+                  <input type="file" id="pref-attachment" accept="image/*"
+                    onchange="handleRequestImageSelection('pref-attachment', 'pref-attachment-label', 'pref-attachment-preview', 'pref')"
+                    class="hidden" />
+                </label>
+                <div id="pref-attachment-preview" class="hidden flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img id="pref-attachment-thumb" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0" />
+                    <span id="pref-attachment-name" class="text-xs text-slate-200 font-mono truncate">exam.png</span>
+                  </div>
+                  <button type="button" onclick="clearRequestImageSelection('pref-attachment', 'pref-attachment-label', 'pref-attachment-preview', 'pref')"
+                    class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 shrink-0">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button type="submit" class="btn-primary-gradient req-submit-btn px-6 font-bold rounded-xl shadow-lg inline-flex items-center justify-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-clock"></i>
+                <span>Submit Shift Preference Request</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Request & Swap History Table -->
+        <section class="glass-panel overflow-hidden">
+          <div class="px-6 py-5 border-b border-white/10">
+            <h3 class="text-lg font-extrabold text-white">My Submitted Requests &amp; Swaps</h3>
+            <p class="text-sm text-slate-300">Live status updates, uploaded exam screenshots, and Workforce approval history</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 font-bold uppercase tracking-wider text-slate-300 bg-white/5">
+                  <th class="py-3.5 px-5">Type</th>
+                  <th class="py-3.5 px-4">Dates / Swap Details</th>
+                  <th class="py-3.5 px-4 text-center">Days</th>
+                  <th class="py-3.5 px-4">Submitted</th>
+                  <th class="py-3.5 px-5 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="emp-requests-history-tbody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
       <!-- AGENT SUB-TAB 4: LEADER MY TEAM VIEW & LOWEST 3 METRIC DASHBOARD -->
       <div id="emp-subtab-myteam" class="hidden space-y-6 animate-view-in">
         <!-- Team Leader Overview Header & Averages -->
