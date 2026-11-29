@@ -1233,17 +1233,55 @@
         </section>
       </div>
 
-      <!-- AGENT SUB-TAB 4: LEADER MY TEAM VIEW -->
-      <div id="emp-subtab-myteam" class="hidden space-y-5 animate-view-in">
-        <section class="glass-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-bold text-white">My Team Full Metrics &amp; Leave Roster</h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Live Attendance, Adherence, Utilization, Absent Days, Lateness, Lost Time, and Leave Balances for your direct reports</p>
+      <!-- AGENT SUB-TAB 4: LEADER MY TEAM VIEW & LOWEST 3 METRIC DASHBOARD -->
+      <div id="emp-subtab-myteam" class="hidden space-y-6 animate-view-in">
+        <!-- Team Leader Overview Header & Averages -->
+        <section class="glass-panel p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Team Leader Dashboard</span>
+                <span id="leader-team-count-pill" class="px-3 py-0.5 rounded-full text-xs font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">0 Agents</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1.5">Team Performance Overview &amp; Lowest 3 Watchlist</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Identifies the lowest 3 agents in each metric for targeted coaching alongside your full team roster</p>
+            </div>
           </div>
-          <span id="leader-team-count-pill" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">0 Agents</span>
+
+          <!-- Team-Wide KPI Summary Strip -->
+          <div id="leader-team-kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-white/[0.04] border border-white/10">
+              <span class="text-xs font-medium text-slate-400">Team Avg Attendance</span>
+              <div id="leader-avg-attendance" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1">0.0%</div>
+              <span class="text-[11px] text-slate-400">Direct reports average</span>
+            </div>
+            <div class="p-4 rounded-xl bg-white/[0.04] border border-white/10">
+              <span class="text-xs font-medium text-slate-400">Team Avg Adherence</span>
+              <div id="leader-avg-adherence" class="text-2xl font-extrabold text-indigo-300 font-mono mt-1">0.0%</div>
+              <span class="text-[11px] text-slate-400">Schedule adherence</span>
+            </div>
+            <div id="leader-avg-util-card" class="p-4 rounded-xl bg-white/[0.04] border border-white/10">
+              <span class="text-xs font-medium text-slate-400">Team Avg Utilization</span>
+              <div id="leader-avg-utilization" class="text-2xl font-extrabold text-cyan-300 font-mono mt-1">0.0%</div>
+              <span class="text-[11px] text-slate-400">MX &amp; Wins metric</span>
+            </div>
+            <div class="p-4 rounded-xl bg-white/[0.04] border border-white/10">
+              <span class="text-xs font-medium text-slate-400">Team Absent / Late Mins</span>
+              <div id="leader-total-absent-late" class="text-2xl font-extrabold text-amber-300 font-mono mt-1">0d / 0m</div>
+              <span class="text-[11px] text-slate-400">Total absences &amp; lateness</span>
+            </div>
+          </div>
         </section>
 
+        <!-- Lowest 3 Agents Per Metric Grid -->
+        <section id="leader-lowest3-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5"></section>
+
+        <!-- Full Direct Reports Roster Table -->
         <section class="glass-panel overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/10">
+            <h4 class="text-base font-bold text-white">Full Team Metrics &amp; Leave Roster</h4>
+            <p class="text-xs text-slate-400">Complete breakdown across all direct reports</p>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
@@ -2816,6 +2854,50 @@
       }
     }
 
+    function parseMetricPct(val) {
+      const n = parseFloat(String(val ?? '100').replace(/[^0-9.-]/g, ''));
+      return isNaN(n) ? 100 : n;
+    }
+
+    function buildLowest3CardHtml({ title, subtitle, iconClass, accentColor, rows }) {
+      const rankColors = [
+        'bg-rose-500/20 text-rose-300 border-rose-400/40',
+        'bg-amber-500/20 text-amber-300 border-amber-400/40',
+        'bg-indigo-500/20 text-indigo-300 border-indigo-400/40'
+      ];
+      return `
+        <div class="glass-panel p-5 flex flex-col justify-between space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider ${accentColor}">${escapeHtml(title)}</span>
+              <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(subtitle)}</p>
+            </div>
+            <div class="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+              <i class="${escapeHtml(iconClass)} text-xs ${accentColor}"></i>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            ${rows.length === 0
+              ? `<div class="text-xs text-slate-400 py-3 text-center">No team members</div>`
+              : rows.map((r, idx) => `
+                <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 h-6 rounded-lg border text-xs font-mono font-extrabold flex items-center justify-center shrink-0 ${rankColors[idx] || rankColors[2]}">#${idx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(r.name)}</div>
+                      <div class="text-[11px] text-slate-400 font-mono truncate">#${escapeHtml(r.empId)} • ${escapeHtml(r.subLabel)}</div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="text-xs sm:text-sm font-extrabold font-mono ${escapeHtml(r.valueClass)}">${escapeHtml(r.valueLabel)}</span>
+                  </div>
+                </div>
+              `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderLeaderTeamView(leader) {
       const tbody = document.getElementById('leader-team-tbody');
       if (!tbody || !leader) return;
@@ -2826,12 +2908,147 @@
       const countPill = document.getElementById('leader-team-count-pill');
       if (countPill) countPill.textContent = `${team.length} Agent${team.length === 1 ? '' : 's'}`;
 
-      tbody.innerHTML = team.length === 0
+      // Enrich team members with parsed numeric metrics
+      const enriched = team.map(member => {
+        const m = buildDefaultMetrics(member.metrics || {});
+        const calc = calculateAgentLeave(member, refDate);
+        const hasUtil = isMxOrWinsLob(member.lob);
+        return {
+          member,
+          m,
+          calc,
+          hasUtil,
+          attNum: parseMetricPct(m.attendancePct),
+          adhNum: parseMetricPct(m.adherencePct),
+          utilNum: hasUtil ? parseMetricPct(m.utilizationPct) : null,
+          absentNum: Number(m.absentDays || 0),
+          lateMinNum: Number(m.latenessMinutes || 0),
+          lateCntNum: Number(m.latenessCount || 0),
+          lostMinNum: hasUtil ? Number(m.lostMinutes || 0) : 0
+        };
+      });
+
+      // Team-Wide KPI Summary Strip
+      const avgAttEl = document.getElementById('leader-avg-attendance');
+      const avgAdhEl = document.getElementById('leader-avg-adherence');
+      const avgUtilCard = document.getElementById('leader-avg-util-card');
+      const avgUtilEl = document.getElementById('leader-avg-utilization');
+      const absLateEl = document.getElementById('leader-total-absent-late');
+
+      if (enriched.length > 0) {
+        const avgAtt = enriched.reduce((s, x) => s + x.attNum, 0) / enriched.length;
+        const avgAdh = enriched.reduce((s, x) => s + x.adhNum, 0) / enriched.length;
+        const utilTeam = enriched.filter(x => x.hasUtil);
+        const totalAbsent = enriched.reduce((s, x) => s + x.absentNum, 0);
+        const totalLateMin = enriched.reduce((s, x) => s + x.lateMinNum, 0);
+
+        if (avgAttEl) avgAttEl.textContent = `${avgAtt.toFixed(1)}%`;
+        if (avgAdhEl) avgAdhEl.textContent = `${avgAdh.toFixed(1)}%`;
+        if (avgUtilCard) avgUtilCard.classList.toggle('hidden', utilTeam.length === 0);
+        if (avgUtilEl && utilTeam.length > 0) {
+          const avgUtil = utilTeam.reduce((s, x) => s + x.utilNum, 0) / utilTeam.length;
+          avgUtilEl.textContent = `${avgUtil.toFixed(1)}%`;
+        }
+        if (absLateEl) absLateEl.textContent = `${totalAbsent}d / ${totalLateMin}m`;
+      } else {
+        if (avgAttEl) avgAttEl.textContent = '0.0%';
+        if (avgAdhEl) avgAdhEl.textContent = '0.0%';
+        if (avgUtilEl) avgUtilEl.textContent = 'N/A';
+        if (absLateEl) absLateEl.textContent = '0d / 0m';
+      }
+
+      // Render Lowest 3 Cards Across Each Metric
+      const lowestGrid = document.getElementById('leader-lowest3-grid');
+      if (lowestGrid) {
+        const lowestAttendance = enriched
+          .slice()
+          .sort((a, b) => (a.attNum - b.attNum) || (b.absentNum - a.absentNum) || (b.lateMinNum - a.lateMinNum))
+          .slice(0, 3)
+          .map(x => ({
+            empId: x.member.empId,
+            name: x.member.name,
+            subLabel: `${x.absentNum}d absent`,
+            valueLabel: x.m.attendancePct,
+            valueClass: x.attNum < 90 ? 'text-rose-400' : 'text-amber-300'
+          }));
+
+        const lowestAdherence = enriched
+          .slice()
+          .sort((a, b) => (a.adhNum - b.adhNum) || (b.lateMinNum - a.lateMinNum) || (b.lateCntNum - a.lateCntNum))
+          .slice(0, 3)
+          .map(x => ({
+            empId: x.member.empId,
+            name: x.member.name,
+            subLabel: `${x.lateCntNum} late (${x.lateMinNum}m)`,
+            valueLabel: x.m.adherencePct,
+            valueClass: x.adhNum < 98 ? 'text-rose-400' : 'text-indigo-300'
+          }));
+
+        const utilMembers = enriched.filter(x => x.hasUtil);
+        const lowestUtilization = utilMembers
+          .slice()
+          .sort((a, b) => (a.utilNum - b.utilNum) || (b.lostMinNum - a.lostMinNum))
+          .slice(0, 3)
+          .map(x => ({
+            empId: x.member.empId,
+            name: x.member.name,
+            subLabel: `${x.lostMinNum}m lost`,
+            valueLabel: x.m.utilizationPct,
+            valueClass: x.utilNum < 90 ? 'text-rose-400' : 'text-cyan-300'
+          }));
+
+        const highestAbsentLate = enriched
+          .slice()
+          .sort((a, b) => (b.absentNum - a.absentNum) || (b.lateMinNum - a.lateMinNum))
+          .slice(0, 3)
+          .map(x => ({
+            empId: x.member.empId,
+            name: x.member.name,
+            subLabel: `${x.lateCntNum} late occurrences`,
+            valueLabel: `${x.absentNum}d • ${x.lateMinNum}m`,
+            valueClass: x.absentNum > 0 || x.lateMinNum > 60 ? 'text-rose-400' : 'text-amber-300'
+          }));
+
+        const cardsHtml = [
+          buildLowest3CardHtml({
+            title: 'Lowest 3 Attendance %',
+            subtitle: 'Agents with lowest attendance rate',
+            iconClass: 'fa-solid fa-user-xmark',
+            accentColor: 'text-rose-300',
+            rows: lowestAttendance
+          }),
+          buildLowest3CardHtml({
+            title: 'Lowest 3 Adherence %',
+            subtitle: 'Agents with lowest schedule adherence',
+            iconClass: 'fa-solid fa-clock',
+            accentColor: 'text-indigo-300',
+            rows: lowestAdherence
+          }),
+          ...(utilMembers.length > 0 ? [buildLowest3CardHtml({
+            title: 'Lowest 3 Utilization %',
+            subtitle: 'MX & Wins lowest utilization',
+            iconClass: 'fa-solid fa-bolt',
+            accentColor: 'text-cyan-300',
+            rows: lowestUtilization
+          })] : []),
+          buildLowest3CardHtml({
+            title: 'Highest Absent & Lateness',
+            subtitle: 'Most absent days & late minutes',
+            iconClass: 'fa-solid fa-triangle-exclamation',
+            accentColor: 'text-amber-300',
+            rows: highestAbsentLate
+          })
+        ];
+
+        lowestGrid.className = utilMembers.length > 0
+          ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5'
+          : 'grid grid-cols-1 md:grid-cols-3 gap-5';
+        lowestGrid.innerHTML = cardsHtml.join('');
+      }
+
+      tbody.innerHTML = enriched.length === 0
         ? `<tr><td colspan="9" class="py-8 text-center text-sm text-slate-400">No direct reports found under ${escapeHtml(leader.name)}.</td></tr>`
-        : team.map(member => {
-            const calc = calculateAgentLeave(member, refDate);
-            const m = buildDefaultMetrics(member.metrics || {});
-            const hasUtil = isMxOrWinsLob(member.lob);
+        : enriched.map(({ member, m, calc, hasUtil }) => {
             return `
               <tr class="hover:bg-white/5 transition">
                 <td class="py-3.5 px-4">
