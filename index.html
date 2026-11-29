@@ -53,8 +53,12 @@
               <i class="fa-solid fa-lock text-[9px]"></i>
               <span id="role-mode-text">Sign In Required</span>
             </span>
+            <span id="cloud-sync-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0" title="Real-time Cloud Sync Status">
+              <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="cloud-sync-text">Connecting Cloud...</span>
+            </span>
           </div>
-          <p id="header-subtitle" class="text-xs text-slate-500 dark:text-neutral-400 hidden sm:block truncate">Email-Authenticated Leave Balance Portal</p>
+          <p id="header-subtitle" class="text-xs text-slate-500 dark:text-neutral-400 hidden sm:block truncate">Cloud-Synced Leave Balance Portal</p>
         </div>
       </div>
 
@@ -1174,13 +1178,36 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     // =========================================================================
-    // 1. STATE, ROLE AUTH, THEME & DATE HELPERS
+    // 1. CLOUD DATABASE CONFIG, AUTH, THEME & DATE HELPERS
     // =========================================================================
-    const STORAGE_KEY = 'annual_leave_tracker_v25_clean_roster';
-    const SESSION_STORAGE_KEY = 'annual_leave_tracker_active_session_v1';
-    const THEME_STORAGE_KEY = 'leaveflow_tracker_theme';
+    // Connected to your Firebase Web App (annual-tracker-b6465):
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBdnawq8IE2sbld2XMYCuZCNHyTWz6phwE",
+      authDomain: "annual-tracker-b6465.firebaseapp.com",
+      projectId: "annual-tracker-b6465",
+      storageBucket: "annual-tracker-b6465.firebasestorage.app",
+      messagingSenderId: "975615298593",
+      appId: "1:975615298593:web:ff7602ea9e9880a8e62760",
+      measurementId: "G-EF81PSK0KG"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tempo-leave-tracker';
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : CUSTOM_FIREBASE_CONFIG;
+
+    let app = null;
+    let db = null;
+    let auth = null;
+    let cloudUser = null;
+    let isDarkTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
     const TODAY_FIXED = new Date(2026, 10, 18); // 18 Nov 2026
     const DEFAULT_USER_PASS = 'Tempo@123';
 
@@ -1194,19 +1221,30 @@
     let activeBreakdownAgentId = null;
     let parsedSheetRows = [];
 
+    function updateCloudBadge(status, label) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const text = document.getElementById('cloud-sync-text');
+      if (text) text.textContent = label;
+      if (dot) {
+        if (status === 'live') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        } else if (status === 'error') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+        } else {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+        }
+      }
+    }
+
     function initTheme() {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = saved ? saved === 'dark' : prefersDark;
-      document.documentElement.classList.toggle('dark', isDark);
-      updateThemeIcon(isDark);
+      document.documentElement.classList.toggle('dark', isDarkTheme);
+      updateThemeIcon(isDarkTheme);
     }
 
     function toggleTheme() {
-      const isDark = !document.documentElement.classList.contains('dark');
-      document.documentElement.classList.toggle('dark', isDark);
-      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
-      updateThemeIcon(isDark);
+      isDarkTheme = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', isDarkTheme);
+      updateThemeIcon(isDarkTheme);
     }
 
     function updateThemeIcon(isDark) {
@@ -1292,7 +1330,7 @@
     }
 
     // =========================================================================
-    // 2. ROSTER DATA & STORAGE PERSISTENCE
+    // 2. ROSTER DATA & FIRESTORE REAL-TIME PERSISTENCE
     // =========================================================================
     function generateDefaultEmail(name) {
       const clean = String(name || 'user').trim().toLowerCase().replace(/[^a-z0-9\s]/g, '');
@@ -1380,49 +1418,170 @@
       }));
     }
 
-    function loadAgents() {
-      const defaults = getDefaultAgents();
+    function serializeAgentForFirestore(agent) {
+      return {
+        id: String(agent.id),
+        empId: String(agent.empId),
+        name: String(agent.name || ''),
+        email: String(agent.email || '').toLowerCase(),
+        emailAliases: Array.isArray(agent.emailAliases) ? agent.emailAliases : [],
+        lob: String(agent.lob || 'Operations'),
+        supervisor: String(agent.supervisor || ''),
+        joinDate: String(agent.joinDate || '2026-01-01'),
+        usedDays: Number(agent.usedDays || 0),
+        casualUsedDays: Number(agent.casualUsedDays || 0),
+        usedDays2027: Number(agent.usedDays2027 || 0),
+        casualUsedDays2027: Number(agent.casualUsedDays2027 || 0),
+        monthlyUsedJson: JSON.stringify(agent.monthlyUsed || {}),
+        monthlyCasualUsedJson: JSON.stringify(agent.monthlyCasualUsed || {}),
+        exceptional: Boolean(agent.exceptional),
+        role: agent.role || 'agent',
+        noLeaveBalance: Boolean(agent.noLeaveBalance),
+        customPassword: agent.customPassword || null
+      };
+    }
+
+    function deserializeAgentFromFirestore(data) {
+      let monthlyUsed = {};
+      let monthlyCasualUsed = {};
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
-          return defaults;
+        monthlyUsed = data.monthlyUsedJson ? JSON.parse(data.monthlyUsedJson) : (data.monthlyUsed || {});
+      } catch (e) {}
+      try {
+        monthlyCasualUsed = data.monthlyCasualUsedJson ? JSON.parse(data.monthlyCasualUsedJson) : (data.monthlyCasualUsed || {});
+      } catch (e) {}
+
+      return {
+        id: String(data.id),
+        empId: String(data.empId),
+        name: String(data.name || ''),
+        email: String(data.email || '').toLowerCase(),
+        emailAliases: Array.isArray(data.emailAliases) ? data.emailAliases : [],
+        lob: String(data.lob || 'Operations'),
+        supervisor: String(data.supervisor || ''),
+        joinDate: String(data.joinDate || '2026-01-01'),
+        usedDays: Number(data.usedDays || 0),
+        casualUsedDays: Number(data.casualUsedDays || 0),
+        usedDays2027: Number(data.usedDays2027 || 0),
+        casualUsedDays2027: Number(data.casualUsedDays2027 || 0),
+        monthlyUsed,
+        monthlyCasualUsed,
+        exceptional: Boolean(data.exceptional),
+        role: data.role || 'agent',
+        noLeaveBalance: Boolean(data.noLeaveBalance),
+        customPassword: data.customPassword || null
+      };
+    }
+
+    async function saveSingleAgentToCloud(agent) {
+      if (!db || !cloudUser) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'roster', String(agent.id));
+        await setDoc(ref, serializeAgentForFirestore(agent));
+      } catch (err) {
+        console.error('Error saving agent to cloud:', err);
+        showToast('Cloud sync failed. Check connection.', true);
+      }
+    }
+
+    async function deleteSingleAgentFromCloud(agentId) {
+      if (!db || !cloudUser) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'roster', String(agentId));
+        await deleteDoc(ref);
+      } catch (err) {
+        console.error('Error deleting agent from cloud:', err);
+      }
+    }
+
+    async function seedDefaultRosterToCloud(defaults) {
+      if (!db || !cloudUser) return;
+      for (const item of defaults) {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'roster', String(item.id));
+        await setDoc(ref, serializeAgentForFirestore(item));
+      }
+    }
+
+    async function initCloudStorage() {
+      agents = getDefaultAgents();
+      populateDynamicFilters();
+
+      if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey === 'YOUR_FIREBASE_API_KEY') {
+        updateCloudBadge('error', 'Configure Firebase Keys');
+        return;
+      }
+
+      try {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          cloudUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          cloudUser = cred.user;
         }
-        const saved = JSON.parse(raw);
-        if (!Array.isArray(saved) || saved.length === 0) return defaults;
 
-        // Reconcile saved passwords, roles, and custom edits with canonical defaults
-        const byEmpId = new Map(saved.map(s => [String(s.empId), s]));
-        const merged = defaults.map(def => {
-          const existing = byEmpId.get(String(def.empId));
-          if (!existing) return def;
-          return {
-            ...def,
-            email: def.email,
-            emailAliases: def.emailAliases,
-            usedDays: existing.usedDays !== undefined ? Number(existing.usedDays) : def.usedDays,
-            casualUsedDays: existing.casualUsedDays !== undefined ? Number(existing.casualUsedDays) : def.casualUsedDays,
-            usedDays2027: Number(existing.usedDays2027 || 0),
-            casualUsedDays2027: Number(existing.casualUsedDays2027 || 0),
-            monthlyUsed: existing.monthlyUsed || {},
-            monthlyCasualUsed: existing.monthlyCasualUsed || {},
-            role: existing.role || def.role,
-            customPassword: existing.customPassword || null
-          };
-        });
+        if (!cloudUser) return;
 
-        // Keep any extra user-added agents not in canonical defaults
-        const defaultIds = new Set(defaults.map(d => String(d.empId)));
-        saved.forEach(s => {
-          if (!defaultIds.has(String(s.empId)) && Number(s.empId) !== 923) {
-            merged.push(s);
+        const rosterCol = collection(db, 'artifacts', appId, 'public', 'data', 'roster');
+        let seededOnce = false;
+
+        onSnapshot(
+          rosterCol,
+          async (snapshot) => {
+            if (snapshot.empty && !seededOnce) {
+              seededOnce = true;
+              updateCloudBadge('syncing', 'Seeding Roster...');
+              await seedDefaultRosterToCloud(getDefaultAgents());
+              return;
+            }
+
+            const cloudList = [];
+            snapshot.forEach(docSnap => {
+              cloudList.push(deserializeAgentFromFirestore(docSnap.data()));
+            });
+
+            // Sort numerically by empId for consistent display
+            cloudList.sort((a, b) => Number(a.empId) - Number(b.empId));
+            agents = cloudList;
+            populateDynamicFilters();
+            updateCloudBadge('live', 'Cloud Synced');
+
+            // Refresh active view in real time
+            if (currentSessionUser) {
+              const refreshedSelf = agents.find(a => a.id === currentSessionUser.id || String(a.empId) === String(currentSessionUser.empId));
+              if (refreshedSelf) {
+                currentSessionUser = refreshedSelf;
+                if (refreshedSelf.role === 'admin') {
+                  renderDashboard();
+                  if (!document.getElementById('admin-subtab-users').classList.contains('hidden')) {
+                    renderManageUsersTable();
+                  }
+                  if (!document.getElementById('admin-subtab-analytics').classList.contains('hidden')) {
+                    renderAnalyticsPage();
+                  }
+                  if (!document.getElementById('admin-subtab-mybalance').classList.contains('hidden')) {
+                    renderEmployeePortal(refreshedSelf);
+                  }
+                } else {
+                  renderEmployeePortal(refreshedSelf);
+                }
+              }
+            } else {
+              checkAgentFirstTimeEmailStatus();
+            }
+          },
+          (error) => {
+            console.error('Firestore listener error:', error);
+            updateCloudBadge('error', 'Sync Offline');
           }
-        });
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-        return merged;
-      } catch (e) {
-        return defaults;
+        );
+      } catch (err) {
+        console.error('Firebase initialization error:', err);
+        updateCloudBadge('error', 'Cloud Init Failed');
       }
     }
 
@@ -1644,7 +1803,7 @@
         customPassword: null
       };
       agents.push(newUser);
-      saveAgentsToStorage();
+      saveSingleAgentToCloud(newUser);
       return newUser;
     }
 
@@ -1721,9 +1880,9 @@
       }
 
       user.customPassword = newPwd;
-      saveAgentsToStorage();
+      saveSingleAgentToCloud(user);
       pendingSetupUserId = null;
-      showToast('Password created! Welcome to Tempo Annual Leave Tracker.');
+      showToast('Password created & synced! Welcome to Tempo Annual Leave Tracker.');
       completeSignInSession(user);
     }
 
@@ -1735,12 +1894,6 @@
 
     function completeSignInSession(user) {
       currentSessionUser = user;
-      try {
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
-          empId: user.empId,
-          email: user.email
-        }));
-      } catch (e) {}
 
       document.getElementById('login-gate-view').classList.add('hidden');
       document.getElementById('sign-out-btn').classList.remove('hidden');
@@ -1781,9 +1934,6 @@
     function signOutSession() {
       currentSessionUser = null;
       pendingSetupUserId = null;
-      try {
-        localStorage.removeItem(SESSION_STORAGE_KEY);
-      } catch (e) {}
 
       // Return employee portal section to its original parent if embedded in admin tab
       const empPortal = document.getElementById('employee-portal-view');
@@ -2101,7 +2251,7 @@
         }
       }
 
-      saveAgentsToStorage();
+      saveSingleAgentToCloud(agent);
       renderDashboard();
     }
 
@@ -2408,7 +2558,7 @@
       const user = agents.find(a => a.id === userId);
       if (!user) return;
       user.role = newRole;
-      saveAgentsToStorage();
+      saveSingleAgentToCloud(user);
       renderDashboard();
       showToast(`Updated ${user.name}'s access role to ${newRole.toUpperCase()}.`);
     }
@@ -2417,7 +2567,7 @@
       const user = agents.find(a => a.id === userId);
       if (!user) return;
       user.customPassword = null;
-      saveAgentsToStorage();
+      saveSingleAgentToCloud(user);
       renderManageUsersTable();
       showToast(`${user.name} reset to 1st-time password setup.`);
     }
@@ -2454,7 +2604,7 @@
       }
       if (currentSessionUser) {
         currentSessionUser.customPassword = p1;
-        saveAgentsToStorage();
+        saveSingleAgentToCloud(currentSessionUser);
       }
       closeChangeOwnPasswordModal();
       showToast('Your sign-in password has been updated.');
@@ -2600,10 +2750,11 @@
           a.role = role;
           a.customPassword = (!pwd || pwd === DEFAULT_USER_PASS) ? null : pwd;
           a.exceptional = exceptional;
+          saveSingleAgentToCloud(a);
         }
         showToast(`Updated ${name}.`);
       } else {
-        agents.push({
+        const newAgent = {
           id: `agent_${Date.now()}`,
           empId,
           name,
@@ -2622,11 +2773,12 @@
           role,
           noLeaveBalance: false,
           customPassword: (!pwd || pwd === DEFAULT_USER_PASS) ? null : pwd
-        });
+        };
+        agents.push(newAgent);
+        saveSingleAgentToCloud(newAgent);
         showToast(`Added ${name} to the roster.`);
       }
 
-      saveAgentsToStorage();
       populateDynamicFilters();
       closeAgentModal();
       renderDashboard();
@@ -2640,7 +2792,7 @@
       const btn = document.getElementById('confirm-action-btn');
       btn.onclick = () => {
         agents = agents.filter(x => x.id !== agentId);
-        saveAgentsToStorage();
+        deleteSingleAgentFromCloud(agentId);
         populateDynamicFilters();
         closeConfirmModal();
         renderDashboard();
@@ -2651,15 +2803,17 @@
 
     function openResetConfirm() {
       document.getElementById('confirm-title').textContent = 'Reset to Default Roster?';
-      document.getElementById('confirm-message').textContent = 'Restores the default team roster, joining dates, and initial leave balances.';
+      document.getElementById('confirm-message').textContent = 'Restores the default team roster, joining dates, and initial leave balances in the cloud.';
       const btn = document.getElementById('confirm-action-btn');
-      btn.onclick = () => {
-        localStorage.removeItem(STORAGE_KEY);
-        agents = loadAgents();
-        populateDynamicFilters();
+      btn.onclick = async () => {
+        const existingIds = agents.map(a => a.id);
+        for (const oldId of existingIds) {
+          await deleteSingleAgentFromCloud(oldId);
+        }
+        const defaults = getDefaultAgents();
+        await seedDefaultRosterToCloud(defaults);
         closeConfirmModal();
-        renderDashboard();
-        showToast('Roster reset to default values.');
+        showToast('Roster reset to default values in the cloud.');
       };
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
@@ -2721,7 +2875,7 @@
         if (!a.monthlyCasualUsed) a.monthlyCasualUsed = {};
         a.monthlyCasualUsed[monthKey] = num;
       }
-      saveAgentsToStorage();
+      saveSingleAgentToCloud(a);
       renderDashboard();
       openBreakdownModal(agentId);
     }
@@ -2902,42 +3056,71 @@
           agent.usedDays = mode === 'add' ? Number(agent.usedDays || 0) + annual : annual;
           agent.casualUsedDays = mode === 'add' ? Number(agent.casualUsedDays || 0) + casual : casual;
         }
+        saveSingleAgentToCloud(agent);
       });
 
-      saveAgentsToStorage();
       closeSheetsModal();
       renderDashboard();
-      showToast(`Synced ${parsedSheetRows.length} records from sheet.`);
+      showToast(`Synced ${parsedSheetRows.length} records to cloud.`);
     }
+
+    // Expose handlers to global window for inline HTML event attributes
+    Object.assign(window, {
+      toggleTheme,
+      checkAgentFirstTimeEmailStatus,
+      toggleLoginPasswordVisibility,
+      handleUnifiedLogin,
+      handleFirstTimePasswordSetup,
+      cancelFirstTimePasswordSetup,
+      signOutSession,
+      switchAdminWorkspaceTab,
+      setDatePreset,
+      setEmployeeDatePreset,
+      setCycle2027Month,
+      renderDashboard,
+      adjustAgentLeave,
+      setAnalyticsYear,
+      renderAnalyticsPage,
+      renderManageUsersTable,
+      updateUserAccessRole,
+      resetUserPasswordToFirstLogin,
+      openChangeOwnPasswordModal,
+      closeChangeOwnPasswordModal,
+      handleAgentSelfPasswordChange,
+      openScheduleModal,
+      closeScheduleModal,
+      switchScheduleTab,
+      openAgentModal,
+      closeAgentModal,
+      saveAgent,
+      confirmDeleteAgent,
+      openResetConfirm,
+      closeConfirmModal,
+      openBreakdownModal,
+      updateMonthlyItemized,
+      closeBreakdownModal,
+      toggleExportMenu,
+      closeExportMenu,
+      exportSummaryCSV,
+      exportDetailedLedgerCSV,
+      exportCredentialsCSV,
+      copyForGoogleSheets,
+      openSheetsModal,
+      closeSheetsModal,
+      downloadConsumedTemplateCSV,
+      handleCSVFileUpload,
+      fetchFromGoogleSheetURL,
+      previewPastedSheetData,
+      applyGoogleSheetsImport
+    });
 
     // =========================================================================
     // 9. INITIALIZATION ON WINDOW LOAD
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
-      agents = loadAgents();
-      populateDynamicFilters();
-
-      // Restore previous signed-in session across page refreshes
-      let restoredUser = null;
-      try {
-        const savedSessionRaw = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (savedSessionRaw) {
-          const savedSession = JSON.parse(savedSessionRaw);
-          if (savedSession && savedSession.empId) {
-            restoredUser = agents.find(a => String(a.empId) === String(savedSession.empId)) || null;
-          }
-          if (!restoredUser && savedSession && savedSession.email) {
-            restoredUser = findUserByEmail(savedSession.email);
-          }
-        }
-      } catch (e) {}
-
-      if (restoredUser) {
-        completeSignInSession(restoredUser);
-      } else {
-        checkAgentFirstTimeEmailStatus();
-      }
+      checkAgentFirstTimeEmailStatus();
+      initCloudStorage();
     });
   </script>
 </body>
