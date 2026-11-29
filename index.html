@@ -10,17 +10,28 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
+    (function applyTailwindConfig() {
+      const cfg = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace']
+            }
           }
         }
+      };
+      if (typeof window.tailwind !== 'undefined') {
+        window.tailwind.config = cfg;
+      } else {
+        window.addEventListener('load', function () {
+          if (typeof window.tailwind !== 'undefined') {
+            window.tailwind.config = cfg;
+          }
+        });
       }
-    };
+    })();
   </script>
   <style>
     :root {
@@ -119,6 +130,61 @@
     .animate-view-in {
       animation: viewFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
     }
+
+    /* =======================================================================
+       AGENT VIEW DEDICATED FULL-WIDTH FIXED LEFT SIDEBAR & SPACIOUS WORKSPACE
+       ======================================================================= */
+    @media (min-width: 1024px) {
+      #employee-portal-view {
+        padding-left: 19rem; /* 304px fixed left sidebar width */
+      }
+      #agent-left-sidebar {
+        position: fixed;
+        top: 4rem; /* Directly under sticky 64px top header */
+        left: 0;
+        bottom: 0;
+        width: 19rem;
+        border-radius: 0;
+        border-top: 0;
+        border-left: 0;
+        border-bottom: 0;
+        background: rgba(9, 13, 22, 0.88);
+        overflow-y: auto;
+        z-index: 30;
+      }
+    }
+
+    /* Larger, comfortable typography & wider cards inside Agent Requests & Swaps */
+    #emp-subtab-requests .req-card-title {
+      font-size: 1.25rem;
+      line-height: 1.4;
+    }
+    #emp-subtab-requests .req-card-desc {
+      font-size: 0.925rem;
+      line-height: 1.55;
+    }
+    #emp-subtab-requests .req-field-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+    }
+    #emp-subtab-requests .glass-input {
+      font-size: 0.95rem;
+      padding: 0.7rem 0.9rem;
+    }
+    #emp-subtab-requests .req-submit-btn {
+      font-size: 0.95rem;
+      padding: 0.8rem 1.25rem;
+    }
+    #emp-subtab-requests table th {
+      font-size: 0.8rem;
+      padding: 0.95rem 1.15rem;
+      white-space: nowrap;
+    }
+    #emp-subtab-requests table td {
+      font-size: 0.95rem;
+      padding: 1rem 1.15rem;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-200">
@@ -128,10 +194,17 @@
   <div class="mesh-orb-cyan" aria-hidden="true"></div>
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#090D16]/80 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Title -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#090D16]/85 backdrop-blur-xl">
+    <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Title + Mobile Agent Sidebar Toggle -->
       <div class="flex items-center gap-3 min-w-0">
+        <button type="button" id="mobile-agent-sidebar-btn"
+          onclick="document.getElementById('agent-left-sidebar')?.classList.toggle('hidden'); document.getElementById('agent-sidebar-backdrop')?.classList.toggle('hidden');"
+          class="hidden lg:!hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition"
+          aria-label="Toggle Agent Navigation">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
+
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
           <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 3v18h18" />
@@ -387,10 +460,11 @@
                 <button type="button" id="preset-next1st-btn" onclick="setDatePreset('next1st')"
                   class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">1st of Next Month</button>
                 <button type="button" id="preset-yearend-btn" onclick="setDatePreset('yearend')"
-                  class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">31 Dec 2026</button>
+                  class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">2026 EOY (31 Dec 2026)</button>
                 <button type="button" id="preset-cycle2027-btn" onclick="setDatePreset('cycle2027')"
                   class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-400/25">2027 New Cycle</button>
                 <select id="cycle2027-month-select" onchange="setCycle2027Month(this.value)" class="hidden px-2.5 py-1.5 text-xs glass-input">
+                  <option value="2027-01-01">01 Jan 2027</option>
                   <option value="2027-02-01">01 Feb 2027</option>
                   <option value="2027-03-01">01 Mar 2027</option>
                   <option value="2027-04-01">01 Apr 2027</option>
@@ -401,8 +475,7 @@
                   <option value="2027-09-01">01 Sep 2027</option>
                   <option value="2027-10-01">01 Oct 2027</option>
                   <option value="2027-11-01">01 Nov 2027</option>
-                  <option value="2027-12-01">01 Dec 2027</option>
-                  <option value="2028-01-01">01 Jan 2028 (Full 2027)</option>
+                  <option value="2027-12-01">01 Dec 2027 (Full 2027)</option>
                 </select>
               </div>
 
@@ -410,6 +483,15 @@
                 <button type="button" onclick="openScheduleModal()"
                   class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10">
                   <i class="fa-solid fa-calendar-week mr-1.5 text-cyan-400"></i>Accrual Rules
+                </button>
+                <button type="button" onclick="openBulkDatesModal()"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                  <i class="fa-solid fa-calendar-check mr-1.5 text-cyan-300"></i>Bulk Edit Dates &amp; Rates
+                </button>
+                <button type="button" onclick="resetAllJoiningDatesToCanonical()"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30"
+                  title="Restore all joining dates & rates to master roster defaults">
+                  <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset Roster Dates
                 </button>
                 <button type="button" onclick="openAgentModal()"
                   class="btn-primary-gradient px-3.5 py-1.5 text-xs font-semibold rounded-xl">
@@ -590,535 +672,597 @@
     </div>
   </main>
 
-  <!-- VIEW 3: AGENT / LEADER PERSONAL PORTAL -->
-  <main id="employee-portal-view" class="hidden relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6">
-    <div class="flex flex-col md:flex-row gap-6 items-start">
-      <!-- Left Personal Navigation Sidebar (Agent Metric First, then My Leave Balance, Requests & Swaps) -->
-      <aside class="w-full md:w-64 shrink-0 glass-panel p-4 space-y-3">
-        <div class="px-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Personal View</span>
+  <!-- VIEW 3: AGENT / LEADER PERSONAL PORTAL (FULL-WIDTH WITH FIXED LEFT SIDEBAR) -->
+  <main id="employee-portal-view" class="hidden relative z-10 w-full min-h-[calc(100vh-4rem)]">
+    <!-- Mobile Drawer Backdrop -->
+    <div id="agent-sidebar-backdrop"
+      onclick="document.getElementById('agent-left-sidebar')?.classList.add('hidden'); this.classList.add('hidden');"
+      class="hidden fixed inset-0 z-20 bg-black/70 backdrop-blur-xs lg:hidden"></div>
+
+    <!-- FIXED LEFT VERTICAL SIDEBAR (AGENT PROFILE + NAVIGATION) -->
+    <aside id="agent-left-sidebar" class="hidden lg:flex flex-col justify-between glass-panel p-5 space-y-6 fixed inset-y-0 left-0 top-16 w-72 max-w-[85vw] z-30 lg:w-[19rem] lg:max-w-none overflow-y-auto">
+      <div class="space-y-6">
+        <!-- Mobile Sidebar Header -->
+        <div class="flex items-center justify-between lg:hidden pb-3 border-b border-white/10">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Agent Workspace</span>
+          <button type="button"
+            onclick="document.getElementById('agent-left-sidebar')?.classList.add('hidden'); document.getElementById('agent-sidebar-backdrop')?.classList.add('hidden');"
+            class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
 
-        <nav class="flex md:flex-col gap-1.5 overflow-x-auto pb-1 md:pb-0">
-          <button type="button" id="emp-nav-metric-btn" onclick="switchEmployeePortalTab('metric')"
-            class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white shadow-xs transition shrink-0 md:shrink">
-            <span class="inline-flex items-center gap-2.5">
-              <i class="fa-solid fa-gauge-high w-4 text-center"></i>
-              <span>Agent Metric</span>
-            </span>
-          </button>
-
-          <button type="button" id="emp-nav-balance-btn" onclick="switchEmployeePortalTab('balance')"
-            class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition shrink-0 md:shrink">
-            <span class="inline-flex items-center gap-2.5">
-              <i class="fa-solid fa-calendar-check w-4 text-center"></i>
-              <span>My Leave Balance</span>
-            </span>
-          </button>
-
-          <button type="button" id="emp-nav-requests-btn" onclick="switchEmployeePortalTab('requests')"
-            class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition shrink-0 md:shrink">
-            <span class="inline-flex items-center gap-2.5">
-              <i class="fa-solid fa-paper-plane w-4 text-center"></i>
-              <span>Requests &amp; Swaps</span>
-            </span>
-            <span id="emp-requests-badge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 font-mono">0</span>
-          </button>
-
-          <button type="button" id="emp-nav-myteam-btn" onclick="switchEmployeePortalTab('my_team')"
-            class="hidden w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition shrink-0 md:shrink">
-            <span class="inline-flex items-center gap-2.5">
-              <i class="fa-solid fa-people-group w-4 text-center"></i>
-              <span>My Team</span>
-            </span>
-          </button>
-        </nav>
-      </aside>
-
-      <!-- Main Personal Content Area -->
-      <div class="flex-1 min-w-0 w-full space-y-6">
-        <!-- Agent Profile Header Card -->
-        <section id="emp-profile-header-card" class="glass-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- Agent Profile Card Inside Left Sidebar -->
+        <section id="emp-profile-header-card" class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-3.5">
           <div class="flex items-center gap-3.5">
-            <div id="emp-avatar-initials" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center font-extrabold text-white text-base shrink-0">
+            <div id="emp-avatar-initials" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center font-extrabold text-white text-base shadow-lg shadow-indigo-500/20 shrink-0">
               AG
             </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="emp-header-name" class="text-base sm:text-lg font-extrabold text-white">Agent Name</h2>
-                <span id="emp-header-id" class="px-2 py-0.5 rounded-lg text-xs font-mono font-semibold bg-white/10 text-cyan-300">#000</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="emp-header-id" class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">#000</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Active</span>
               </div>
-              <p id="emp-header-meta" class="text-xs text-slate-400 mt-0.5">LOB • Supervisor • Joined Date</p>
+              <h2 id="emp-header-name" class="text-base font-extrabold text-white leading-snug mt-1 break-words">Agent Name</h2>
             </div>
           </div>
 
-          <div id="emp-date-preset-bar" class="hidden flex flex-wrap items-center gap-2">
-            <button type="button" id="emp-preset-today-btn" onclick="setEmployeeDatePreset('today')"
-              class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white">Today (29 Nov 2026)</button>
-            <button type="button" id="emp-preset-next1st-btn" onclick="setEmployeeDatePreset('next1st')"
-              class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">1st of Next Month (01 Dec 2026)</button>
-            <button type="button" id="emp-preset-yearend-btn" onclick="setEmployeeDatePreset('yearend')"
-              class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">2026 EOY (01 Jan 2027)</button>
-            <button type="button" id="emp-preset-cycle2027-btn" onclick="setEmployeeDatePreset('cycle2027')"
-              class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 text-cyan-300 border border-cyan-400/25">2027 Reset (01 Feb 2027)</button>
-            <select id="emp-cycle2027-month-select" onchange="setEmployeeCycle2027Month(this.value)" class="hidden px-2.5 py-1.5 text-xs glass-input">
-              <option value="2027-02-01">01 Feb 2027</option>
-              <option value="2027-03-01">01 Mar 2027</option>
-              <option value="2027-04-01">01 Apr 2027</option>
-              <option value="2027-05-01">01 May 2027</option>
-              <option value="2027-06-01">01 Jun 2027</option>
-              <option value="2027-07-01">01 Jul 2027</option>
-              <option value="2027-08-01">01 Aug 2027</option>
-              <option value="2027-09-01">01 Sep 2027</option>
-              <option value="2027-10-01">01 Oct 2027</option>
-              <option value="2027-11-01">01 Nov 2027</option>
-              <option value="2027-12-01">01 Dec 2027</option>
-              <option value="2028-01-01">01 Jan 2028 (Full 2027)</option>
-            </select>
+          <div class="pt-3 border-t border-white/10">
+            <p id="emp-header-meta" class="text-xs text-slate-300 leading-relaxed break-words">LOB • Supervisor • Joined Date</p>
           </div>
         </section>
 
-        <!-- AGENT SUB-TAB 1: AGENT METRIC (DEFAULT FIRST) -->
-        <div id="emp-subtab-metric" class="space-y-6 animate-view-in">
-          <!-- Sync Status Banner -->
-          <div class="glass-panel px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 text-xs">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="text-slate-300">Live Google Sheet Metric Feed (<strong id="emp-metric-month-badge" class="text-cyan-300 font-mono">November 2026</strong>)</span>
-            </div>
-            <span id="emp-last-synced-label" class="text-[11px] font-mono text-slate-400">Auto-syncing live</span>
+        <!-- Vertical Agent Navigation -->
+        <div class="space-y-2">
+          <div class="px-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Navigation</span>
           </div>
 
-          <!-- Top 3 Ordered Metric Cards: 1- Attendance %, 2- Adherence %, 3- Utilization % -->
-          <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <!-- 1. Attendance % -->
-            <div class="glass-panel p-6 flex flex-col justify-between space-y-4">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Attendance %</span>
-                  <i class="fa-solid fa-user-check text-emerald-400"></i>
-                </div>
-                <div id="emp-metric-attendance" class="text-3xl font-extrabold text-white font-mono mt-2">100.0%</div>
-                <div class="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
-                  <div id="emp-metric-attendance-bar" class="h-full bg-emerald-400 rounded-full" style="width: 100%"></div>
-                </div>
-              </div>
-              <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                <span class="text-slate-400">Total Absent Days</span>
-                <strong id="emp-metric-absent-days" class="font-mono text-base text-amber-300">0</strong>
-              </div>
-            </div>
+          <nav class="flex flex-col gap-2">
+            <button type="button" id="emp-nav-metric-btn"
+              onclick="switchEmployeePortalTab('metric'); if(window.innerWidth < 1024){ document.getElementById('agent-left-sidebar')?.classList.add('hidden'); document.getElementById('agent-sidebar-backdrop')?.classList.add('hidden'); }"
+              class="w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold rounded-xl bg-indigo-600 text-white shadow-xs transition">
+              <span class="inline-flex items-center gap-3">
+                <i class="fa-solid fa-gauge-high w-4 text-center"></i>
+                <span>Agent Metric</span>
+              </span>
+            </button>
 
-            <!-- 2. Adherence % -->
-            <div class="glass-panel p-6 flex flex-col justify-between space-y-4">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Adherence %</span>
-                  <i class="fa-solid fa-clock text-indigo-400"></i>
-                </div>
-                <div id="emp-metric-adherence" class="text-3xl font-extrabold text-white font-mono mt-2">100%</div>
-                <div class="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
-                  <div id="emp-metric-adherence-bar" class="h-full bg-indigo-400 rounded-full" style="width: 100%"></div>
-                </div>
-              </div>
-              <div class="pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <span class="text-slate-400 block text-[11px]">Lateness Count</span>
-                  <strong id="emp-metric-lateness-count" class="font-mono text-sm text-white">0</strong>
-                </div>
-                <div class="text-right">
-                  <span class="text-slate-400 block text-[11px]">Lateness Minutes</span>
-                  <strong id="emp-metric-lateness-mins" class="font-mono text-sm text-cyan-300">0</strong>
-                </div>
-              </div>
-            </div>
+            <button type="button" id="emp-nav-balance-btn"
+              onclick="switchEmployeePortalTab('balance'); if(window.innerWidth < 1024){ document.getElementById('agent-left-sidebar')?.classList.add('hidden'); document.getElementById('agent-sidebar-backdrop')?.classList.add('hidden'); }"
+              class="w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition">
+              <span class="inline-flex items-center gap-3">
+                <i class="fa-solid fa-calendar-check w-4 text-center"></i>
+                <span>My Leave Balance</span>
+              </span>
+            </button>
 
-            <!-- 3. Utilization % -->
-            <div class="glass-panel p-6 flex flex-col justify-between space-y-4">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">3. Utilization %</span>
-                  <i class="fa-solid fa-bolt text-cyan-400"></i>
-                </div>
-                <div id="emp-metric-utilization" class="text-3xl font-extrabold text-white font-mono mt-2">100.0%</div>
-                <div class="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
-                  <div id="emp-metric-utilization-bar" class="h-full bg-cyan-400 rounded-full" style="width: 100%"></div>
-                </div>
-              </div>
-              <div class="pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-xs">
-                <div>
-                  <span class="text-slate-400 block text-[10px]">Lost Mins</span>
-                  <strong id="emp-metric-lost-mins" class="font-mono text-sm text-amber-300">0</strong>
-                </div>
-                <div class="text-center">
-                  <span class="text-slate-400 block text-[10px]">Lost Hours</span>
-                  <strong id="emp-metric-lost-hours" class="font-mono text-sm text-white">0</strong>
-                </div>
-                <div class="text-right">
-                  <span class="text-slate-400 block text-[10px]">Early Leave</span>
-                  <strong id="emp-metric-early-leave" class="font-mono text-sm text-cyan-300">0</strong>
-                </div>
-              </div>
-            </div>
-          </section>
+            <button type="button" id="emp-nav-requests-btn"
+              onclick="switchEmployeePortalTab('requests'); if(window.innerWidth < 1024){ document.getElementById('agent-left-sidebar')?.classList.add('hidden'); document.getElementById('agent-sidebar-backdrop')?.classList.add('hidden'); }"
+              class="w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition">
+              <span class="inline-flex items-center gap-3">
+                <i class="fa-solid fa-paper-plane w-4 text-center"></i>
+                <span>Requests &amp; Swaps</span>
+              </span>
+              <span id="emp-requests-badge" class="hidden px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 font-mono">0</span>
+            </button>
 
-          <!-- Absent Days & Public Holidays (PH) Breakdown -->
-          <section class="glass-panel p-6 space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-base font-bold text-white">Absent Days &amp; Public Holidays (PH) Breakdown</h3>
-                <p class="text-xs text-slate-400">Exact day counts synced from your monthly Google Sheet record</p>
-              </div>
-            </div>
+            <button type="button" id="emp-nav-myteam-btn"
+              onclick="switchEmployeePortalTab('my_team'); if(window.innerWidth < 1024){ document.getElementById('agent-left-sidebar')?.classList.add('hidden'); document.getElementById('agent-sidebar-backdrop')?.classList.add('hidden'); }"
+              class="hidden w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition">
+              <span class="inline-flex items-center gap-3">
+                <i class="fa-solid fa-people-group w-4 text-center"></i>
+                <span>My Team</span>
+              </span>
+            </button>
+          </nav>
+        </div>
+      </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span class="text-[11px] font-semibold text-slate-400 block">OFF</span>
-                <strong id="bd-off" class="text-lg font-extrabold text-white font-mono mt-1 block">0</strong>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span class="text-[11px] font-semibold text-slate-400 block">Attended</span>
-                <strong id="bd-attended" class="text-lg font-extrabold text-emerald-400 font-mono mt-1 block">0</strong>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span class="text-[11px] font-semibold text-slate-400 block">NSNC</span>
-                <strong id="bd-nsnc" class="text-lg font-extrabold text-rose-400 font-mono mt-1 block">0</strong>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span class="text-[11px] font-semibold text-slate-400 block">CL (Casual)</span>
-                <strong id="bd-cl" class="text-lg font-extrabold text-amber-300 font-mono mt-1 block">0</strong>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span class="text-[11px] font-semibold text-slate-400 block">UPL</span>
-                <strong id="bd-upl" class="text-lg font-extrabold text-rose-300 font-mono mt-1 block">0</strong>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span class="text-[11px] font-semibold text-slate-400 block">SK (Sick)</span>
-                <strong id="bd-sk" class="text-lg font-extrabold text-indigo-300 font-mono mt-1 block">0</strong>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span class="text-[11px] font-semibold text-slate-400 block">AN (Annual)</span>
-                <strong id="bd-an" class="text-lg font-extrabold text-cyan-300 font-mono mt-1 block">0</strong>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span class="text-[11px] font-semibold text-slate-400 block">PH</span>
-                <strong id="bd-ph" class="text-lg font-extrabold text-purple-300 font-mono mt-1 block">0</strong>
-              </div>
-            </div>
-          </section>
+      <!-- Sidebar Footer: Quick Security Action -->
+      <div class="pt-4 border-t border-white/10 space-y-2.5">
+        <button type="button" onclick="openChangeOwnPasswordModal()"
+          class="w-full py-2.5 px-3.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition inline-flex items-center justify-center gap-2">
+          <i class="fa-solid fa-key text-cyan-400"></i>
+          <span>Change My Password</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- SPACIOUS RIGHT-HAND MAIN AGENT WORKSPACE -->
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- Top Workspace Bar (Mobile Sidebar Trigger + Leave Date Preset Selector when on Leave Balance) -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button"
+          onclick="document.getElementById('agent-left-sidebar')?.classList.remove('hidden'); document.getElementById('agent-sidebar-backdrop')?.classList.remove('hidden');"
+          class="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 transition">
+          <i class="fa-solid fa-bars text-cyan-400"></i>
+          <span>Agent Menu &amp; Profile</span>
+        </button>
+
+        <div id="emp-date-preset-bar" class="hidden glass-panel p-3.5 w-full flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Accrual Milestone:</span>
+          <button type="button" id="emp-preset-today-btn" onclick="setEmployeeDatePreset('today')"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white">Today (29 Nov 2026)</button>
+          <button type="button" id="emp-preset-next1st-btn" onclick="setEmployeeDatePreset('next1st')"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">1st of Next Month (01 Dec 2026)</button>
+          <button type="button" id="emp-preset-yearend-btn" onclick="setEmployeeDatePreset('yearend')"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">2026 EOY (31 Dec 2026)</button>
+          <button type="button" id="emp-preset-cycle2027-btn" onclick="setEmployeeDatePreset('cycle2027')"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-cyan-300 border border-cyan-400/25">2027 Reset (01 Feb 2027)</button>
+          <select id="emp-cycle2027-month-select" onchange="setEmployeeCycle2027Month(this.value)" class="hidden px-3 py-2 text-xs sm:text-sm glass-input">
+            <option value="2027-01-01">01 Jan 2027</option>
+            <option value="2027-02-01">01 Feb 2027</option>
+            <option value="2027-03-01">01 Mar 2027</option>
+            <option value="2027-04-01">01 Apr 2027</option>
+            <option value="2027-05-01">01 May 2027</option>
+            <option value="2027-06-01">01 Jun 2027</option>
+            <option value="2027-07-01">01 Jul 2027</option>
+            <option value="2027-08-01">01 Aug 2027</option>
+            <option value="2027-09-01">01 Sep 2027</option>
+            <option value="2027-10-01">01 Oct 2027</option>
+            <option value="2027-11-01">01 Nov 2027</option>
+            <option value="2027-12-01">01 Dec 2027 (Full 2027)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- AGENT SUB-TAB 1: AGENT METRIC (DEFAULT FIRST) -->
+      <div id="emp-subtab-metric" class="space-y-6 animate-view-in">
+        <!-- Sync Status Banner -->
+        <div class="glass-panel px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-slate-300">Live Google Sheet Metric Feed (<strong id="emp-metric-month-badge" class="text-cyan-300 font-mono">November 2026</strong>)</span>
+          </div>
+          <span id="emp-last-synced-label" class="text-xs font-mono text-slate-400">Auto-syncing live</span>
         </div>
 
-        <!-- AGENT SUB-TAB 2: MY LEAVE BALANCE -->
-        <div id="emp-subtab-balance" class="hidden space-y-6 animate-view-in">
-          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="glass-panel p-5">
-              <span class="text-xs font-medium text-slate-400">Current Accrual Rate</span>
-              <div id="emp-bal-rate" class="text-2xl font-extrabold text-cyan-300 font-mono mt-1">1.25 / mo</div>
-              <span id="emp-bal-tier-note" class="text-[11px] text-slate-400">Added every 1st of month</span>
+        <!-- Top 3 Ordered Metric Cards: 1- Attendance %, 2- Adherence %, 3- Utilization % (MX & Wins Only) -->
+        <section id="emp-top-metrics-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- 1. Attendance % -->
+          <div class="glass-panel p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Attendance %</span>
+                <i class="fa-solid fa-user-check text-emerald-400"></i>
+              </div>
+              <div id="emp-metric-attendance" class="text-3xl font-extrabold text-white font-mono mt-2">100.0%</div>
+              <div class="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+                <div id="emp-metric-attendance-bar" class="h-full bg-emerald-400 rounded-full" style="width: 100%"></div>
+              </div>
             </div>
-            <div class="glass-panel p-5">
-              <span class="text-xs font-medium text-slate-400">Total Accrued</span>
-              <div id="emp-bal-accrued" class="text-2xl font-extrabold text-indigo-300 font-mono mt-1">0</div>
-              <span id="emp-bal-carryover-note" class="text-[11px] text-slate-400">2026 Cycle</span>
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-slate-400">Total Absent Days</span>
+              <strong id="emp-metric-absent-days" class="font-mono text-base text-amber-300">0</strong>
             </div>
-            <div class="glass-panel p-5">
-              <span class="text-xs font-medium text-slate-400">Total Deducted (AN + CL)</span>
-              <div id="emp-bal-used" class="text-2xl font-extrabold text-amber-300 font-mono mt-1">0</div>
-              <span id="emp-bal-used-breakdown" class="text-[11px] text-slate-400">AN: 0 • CL: 0</span>
-            </div>
-            <div class="glass-panel p-5">
-              <span class="text-xs font-medium text-slate-400">Remaining Balance</span>
-              <div id="emp-bal-remaining" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1">0</div>
-              <span class="text-[11px] text-slate-400">Available days</span>
-            </div>
-          </section>
+          </div>
 
-          <section class="glass-panel overflow-hidden">
-            <div class="px-5 py-4 border-b border-white/10">
-              <h3 class="text-sm font-bold text-white">Monthly Accrual &amp; Balance Schedule</h3>
-              <p class="text-xs text-slate-400">Includes automatic negative balance carryover into 2027 if 2026 ends below zero</p>
+          <!-- 2. Adherence % -->
+          <div class="glass-panel p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Adherence %</span>
+                <i class="fa-solid fa-clock text-indigo-400"></i>
+              </div>
+              <div id="emp-metric-adherence" class="text-3xl font-extrabold text-white font-mono mt-2">100%</div>
+              <div class="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+                <div id="emp-metric-adherence-bar" class="h-full bg-indigo-400 rounded-full" style="width: 100%"></div>
+              </div>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr class="border-b border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-white/5">
-                    <th class="py-3 px-4">Milestone</th>
-                    <th class="py-3 px-3 text-center">Monthly Rate</th>
-                    <th class="py-3 px-3 text-right">Cumulative Accrued</th>
-                    <th class="py-3 px-3 text-right">Deducted / Carryover</th>
-                    <th class="py-3 px-4 text-right">Net Balance</th>
-                  </tr>
-                </thead>
-                <tbody id="emp-schedule-tbody" class="divide-y divide-white/10"></tbody>
-              </table>
+            <div class="pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-xs sm:text-sm">
+              <div>
+                <span class="text-slate-400 block text-xs">Lateness Count</span>
+                <strong id="emp-metric-lateness-count" class="font-mono text-base text-white">0</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 block text-xs">Lateness Minutes</span>
+                <strong id="emp-metric-lateness-mins" class="font-mono text-base text-cyan-300">0</strong>
+              </div>
             </div>
-          </section>
+          </div>
+
+          <!-- 3. Utilization % (MX & Wins Only) -->
+          <div id="emp-utilization-card" class="glass-panel p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">3. Utilization %</span>
+                <i class="fa-solid fa-bolt text-cyan-400"></i>
+              </div>
+              <div id="emp-metric-utilization" class="text-3xl font-extrabold text-white font-mono mt-2">100.0%</div>
+              <div class="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+                <div id="emp-metric-utilization-bar" class="h-full bg-cyan-400 rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-xs sm:text-sm">
+              <div>
+                <span class="text-slate-400 block text-[11px]">Lost Mins</span>
+                <strong id="emp-metric-lost-mins" class="font-mono text-base text-amber-300">0</strong>
+              </div>
+              <div class="text-center">
+                <span class="text-slate-400 block text-[11px]">Lost Hours</span>
+                <strong id="emp-metric-lost-hours" class="font-mono text-base text-white">0</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 block text-[11px]">Early Leave</span>
+                <strong id="emp-metric-early-leave" class="font-mono text-base text-cyan-300">0</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Absent Days & Public Holidays (PH) Breakdown -->
+        <section class="glass-panel p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white">Absent Days &amp; Public Holidays (PH) Breakdown</h3>
+              <p class="text-xs sm:text-sm text-slate-400">Exact day counts synced from your monthly Google Sheet record</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+              <span class="text-xs font-semibold text-slate-400 block">OFF</span>
+              <strong id="bd-off" class="text-xl font-extrabold text-white font-mono mt-1 block">0</strong>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+              <span class="text-xs font-semibold text-slate-400 block">Attended</span>
+              <strong id="bd-attended" class="text-xl font-extrabold text-emerald-400 font-mono mt-1 block">0</strong>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+              <span class="text-xs font-semibold text-slate-400 block">NSNC</span>
+              <strong id="bd-nsnc" class="text-xl font-extrabold text-rose-400 font-mono mt-1 block">0</strong>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+              <span class="text-xs font-semibold text-slate-400 block">CL (Casual)</span>
+              <strong id="bd-cl" class="text-xl font-extrabold text-amber-300 font-mono mt-1 block">0</strong>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+              <span class="text-xs font-semibold text-slate-400 block">UPL</span>
+              <strong id="bd-upl" class="text-xl font-extrabold text-rose-300 font-mono mt-1 block">0</strong>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+              <span class="text-xs font-semibold text-slate-400 block">SK (Sick)</span>
+              <strong id="bd-sk" class="text-xl font-extrabold text-indigo-300 font-mono mt-1 block">0</strong>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+              <span class="text-xs font-semibold text-slate-400 block">AN (Annual)</span>
+              <strong id="bd-an" class="text-xl font-extrabold text-cyan-300 font-mono mt-1 block">0</strong>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+              <span class="text-xs font-semibold text-slate-400 block">PH</span>
+              <strong id="bd-ph" class="text-xl font-extrabold text-purple-300 font-mono mt-1 block">0</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- AGENT SUB-TAB 2: MY LEAVE BALANCE -->
+      <div id="emp-subtab-balance" class="hidden space-y-6 animate-view-in">
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-panel p-6">
+            <span class="text-xs sm:text-sm font-medium text-slate-400">Current Accrual Rate</span>
+            <div id="emp-bal-rate" class="text-2xl sm:text-3xl font-extrabold text-cyan-300 font-mono mt-1.5">1.25 / mo</div>
+            <span id="emp-bal-tier-note" class="text-xs text-slate-400 mt-1 block">Added every 1st of month</span>
+          </div>
+          <div class="glass-panel p-6">
+            <span class="text-xs sm:text-sm font-medium text-slate-400">Total Accrued</span>
+            <div id="emp-bal-accrued" class="text-2xl sm:text-3xl font-extrabold text-indigo-300 font-mono mt-1.5">0</div>
+            <span id="emp-bal-carryover-note" class="text-xs text-slate-400 mt-1 block">2026 Cycle</span>
+          </div>
+          <div class="glass-panel p-6">
+            <span class="text-xs sm:text-sm font-medium text-slate-400">Total Deducted (AN + CL)</span>
+            <div id="emp-bal-used" class="text-2xl sm:text-3xl font-extrabold text-amber-300 font-mono mt-1.5">0</div>
+            <span id="emp-bal-used-breakdown" class="text-xs text-slate-400 mt-1 block">AN: 0 • CL: 0</span>
+          </div>
+          <div class="glass-panel p-6">
+            <span class="text-xs sm:text-sm font-medium text-slate-400">Remaining Balance</span>
+            <div id="emp-bal-remaining" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1.5">0</div>
+            <span class="text-xs text-slate-400 mt-1 block">Available days</span>
+          </div>
+        </section>
+
+        <section class="glass-panel overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/10">
+            <h3 class="text-base sm:text-lg font-bold text-white">Monthly Accrual &amp; Balance Schedule</h3>
+            <p class="text-xs sm:text-sm text-slate-400">Includes automatic negative balance carryover into 2027 if 2026 ends below zero</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-slate-400 bg-white/5">
+                  <th class="py-3.5 px-5">Milestone</th>
+                  <th class="py-3.5 px-4 text-center">Monthly Rate</th>
+                  <th class="py-3.5 px-4 text-right">Cumulative Accrued</th>
+                  <th class="py-3.5 px-4 text-right">Deducted / Carryover</th>
+                  <th class="py-3.5 px-5 text-right">Net Balance</th>
+                </tr>
+              </thead>
+              <tbody id="emp-schedule-tbody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- AGENT SUB-TAB 3: REQUESTS & SWAPS (SPACIOUS WIDE CARDS & LARGER TYPOGRAPHY) -->
+      <div id="emp-subtab-requests" class="hidden space-y-8 animate-view-in">
+        <!-- Section Title Bar -->
+        <div class="glass-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Leave, Shift Swap &amp; Schedule Requests</h2>
+            <p class="text-sm sm:text-base text-slate-300 mt-1">Submit Annual Leave, request a same-LOB Shift/Off Day Swap, or send your Shift Preference directly to Workforce.</p>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 shrink-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Available Leave:</span>
+            <strong id="req-available-balance-pill" class="text-xl font-extrabold text-emerald-400 font-mono">0</strong>
+          </div>
         </div>
 
-        <!-- AGENT SUB-TAB 3: REQUESTS & SWAPS -->
-        <div id="emp-subtab-requests" class="hidden space-y-6 animate-view-in">
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Card 1: Annual / Casual Leave Request -->
-            <section class="glass-panel p-6 space-y-4">
-              <div class="flex items-start justify-between gap-3">
+        <!-- Wide Spacious Request Cards (2 columns on xl, 1 wide column on smaller screens so cards never feel cramped) -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-7">
+          <!-- Card 1: Annual Leave Request -->
+          <section class="glass-panel p-7 sm:p-8 flex flex-col justify-between space-y-6">
+            <div class="space-y-2">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">
+                <i class="fa-solid fa-calendar-plus"></i>Workforce Approval &amp; Email
+              </span>
+              <h3 class="req-card-title font-extrabold text-white">Request Annual Leave</h3>
+              <p class="req-card-desc text-slate-300">Submit an Annual Leave request directly to notify Workforce for Approve / Reject, or open a pre-filled email.</p>
+            </div>
+
+            <form onsubmit="submitAgentLeaveRequest(event)" class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 mb-1.5">
-                    <i class="fa-solid fa-calendar-plus"></i>Workforce Approval &amp; Email
-                  </span>
-                  <h3 class="text-base font-bold text-white">Request Annual Leave</h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Submit an Annual Leave request directly to notify Workforce for Approve / Reject, or send via email.</p>
+                  <label for="req-leave-type" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Leave Type</label>
+                  <select id="req-leave-type" required class="w-full glass-input">
+                    <option value="Annual Leave">Annual Leave (AN)</option>
+                  </select>
                 </div>
-                <div class="text-right shrink-0">
-                  <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Available</span>
-                  <strong id="req-available-balance-pill" class="text-base font-extrabold text-emerald-400 font-mono">0</strong>
+                <div>
+                  <label for="req-leave-days" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Total Days</label>
+                  <input type="number" id="req-leave-days" step="0.5" min="0.5" value="1" required
+                    class="w-full font-mono glass-input" />
                 </div>
               </div>
 
-              <form onsubmit="submitAgentLeaveRequest(event)" class="space-y-3.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="req-leave-type" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Leave Type</label>
-                    <select id="req-leave-type" required class="w-full px-3 py-2 text-xs sm:text-sm glass-input">
-                      <option value="Annual Leave">Annual Leave (AN)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="req-leave-days" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Total Days</label>
-                    <input type="number" id="req-leave-days" step="0.5" min="0.5" value="1" required
-                      class="w-full px-3 py-2 text-xs sm:text-sm font-mono glass-input" />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="req-leave-start" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">From Date</label>
-                    <input type="date" id="req-leave-start" required onchange="autoCalculateLeaveRequestDays()"
-                      class="w-full px-3 py-2 text-xs sm:text-sm glass-input" />
-                  </div>
-                  <div>
-                    <label for="req-leave-end" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">To Date</label>
-                    <input type="date" id="req-leave-end" required onchange="autoCalculateLeaveRequestDays()"
-                      class="w-full px-3 py-2 text-xs sm:text-sm glass-input" />
-                  </div>
-                </div>
-
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="req-leave-notes" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Notes / Reason (Optional)</label>
-                  <textarea id="req-leave-notes" rows="2" placeholder="Add any shift or handover notes for Workforce..."
-                    class="w-full px-3 py-2 text-xs sm:text-sm glass-input"></textarea>
+                  <label for="req-leave-start" class="req-field-label block font-bold uppercase text-slate-300 mb-2">From Date</label>
+                  <input type="date" id="req-leave-start" required onchange="autoCalculateLeaveRequestDays()"
+                    class="w-full glass-input" />
                 </div>
-
                 <div>
-                  <label for="req-leave-attachment" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Exam Screenshot / University Proof (Optional)</label>
-                  <label class="flex items-center justify-between gap-2 px-3 py-2 text-xs glass-input cursor-pointer hover:border-indigo-400/50 transition">
-                    <span id="req-leave-attachment-label" class="text-slate-400 truncate">
-                      <i class="fa-solid fa-image text-cyan-400 mr-1.5"></i>Upload exam screenshot or schedule image...
-                    </span>
-                    <span class="px-2 py-0.5 rounded-lg bg-white/10 text-[11px] font-semibold text-slate-200 shrink-0">Browse</span>
-                    <input type="file" id="req-leave-attachment" accept="image/*" onchange="handleRequestImageSelection('req-leave-attachment', 'req-leave-attachment-label', 'req-leave-attachment-preview', 'leave')" class="hidden" />
-                  </label>
-                  <div id="req-leave-attachment-preview" class="hidden mt-2 flex items-center justify-between gap-2 p-2 rounded-xl bg-white/5 border border-white/10">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <img id="req-leave-attachment-thumb" src="" alt="Preview" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0" />
-                      <span id="req-leave-attachment-name" class="text-[11px] text-slate-300 truncate"></span>
-                    </div>
-                    <button type="button" onclick="clearRequestImageSelection('req-leave-attachment', 'req-leave-attachment-label', 'req-leave-attachment-preview', 'leave')" class="px-2 py-1 text-[11px] rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">Remove</button>
-                  </div>
+                  <label for="req-leave-end" class="req-field-label block font-bold uppercase text-slate-300 mb-2">To Date</label>
+                  <input type="date" id="req-leave-end" required onchange="autoCalculateLeaveRequestDays()"
+                    class="w-full glass-input" />
                 </div>
+              </div>
 
-                <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                  <button type="submit" class="btn-primary-gradient flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <span>Submit &amp; Notify Workforce</span>
-                  </button>
-                  <button type="button" onclick="openLeaveRequestEmailClient()" class="py-2.5 px-3.5 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/15 inline-flex items-center justify-center gap-1.5" title="Open pre-filled email to Workforce &amp; Team Lead">
-                    <i class="fa-solid fa-envelope text-cyan-400"></i>
-                    <span>Email</span>
-                  </button>
-                </div>
-              </form>
-            </section>
-
-            <!-- Card 2: Shift Swap or Off Day Swap Email (Same LOB Only + CC Team Lead) -->
-            <section class="glass-panel p-6 space-y-4">
               <div>
-                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
-                    <i class="fa-solid fa-right-left"></i>Same LOB Only
-                  </span>
-                  <span id="swap-lob-rule-pill" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-white/10 text-slate-200">LOB</span>
-                </div>
-                <h3 class="text-base font-bold text-white">Shift / Off Day Swap Request</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Swaps are restricted to colleagues within your same LOB, with your Team Lead &amp; Workforce CC'd.</p>
+                <label for="req-leave-notes" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Notes / Reason (Optional)</label>
+                <textarea id="req-leave-notes" rows="2" placeholder="Add any shift or handover notes for Workforce..."
+                  class="w-full glass-input"></textarea>
               </div>
 
-              <form onsubmit="submitAgentSwapRequest(event)" class="space-y-3.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="swap-type-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Swap Type</label>
-                    <select id="swap-type-select" required class="w-full px-3 py-2 text-xs sm:text-sm glass-input">
-                      <option value="Shift Swap">Shift Swap</option>
-                      <option value="Off Day Swap">Off Day Swap</option>
-                    </select>
+              <div>
+                <label for="req-leave-attachment" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Exam Screenshot / University Proof (Optional)</label>
+                <label class="flex items-center justify-between gap-3 px-4 py-3 text-sm glass-input cursor-pointer hover:border-indigo-400/50 transition">
+                  <span id="req-leave-attachment-label" class="text-slate-300 truncate">
+                    <i class="fa-solid fa-image text-cyan-400 mr-2"></i>Upload exam screenshot or schedule image...
+                  </span>
+                  <span class="px-3 py-1 rounded-lg bg-white/10 text-xs font-semibold text-white shrink-0">Browse</span>
+                  <input type="file" id="req-leave-attachment" accept="image/*" onchange="handleRequestImageSelection('req-leave-attachment', 'req-leave-attachment-label', 'req-leave-attachment-preview', 'leave')" class="hidden" />
+                </label>
+                <div id="req-leave-attachment-preview" class="hidden mt-3 flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img id="req-leave-attachment-thumb" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0" />
+                    <span id="req-leave-attachment-name" class="text-xs sm:text-sm text-slate-200 truncate"></span>
                   </div>
-                  <div>
-                    <label for="swap-colleague-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Same-LOB Colleague</label>
-                    <select id="swap-colleague-select" required onchange="onSwapColleagueChange()" class="w-full px-3 py-2 text-xs sm:text-sm glass-input">
-                      <option value="">Select same-LOB colleague...</option>
-                    </select>
-                  </div>
+                  <button type="button" onclick="clearRequestImageSelection('req-leave-attachment', 'req-leave-attachment-label', 'req-leave-attachment-preview', 'leave')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-200 hover:bg-rose-500/30">Remove</button>
                 </div>
+              </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="swap-my-date" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Your Shift / Off Date</label>
-                    <input type="text" id="swap-my-date" required placeholder="e.g., 05 Dec (2:00 PM - 11:00 PM)"
-                      class="w-full px-3 py-2 text-xs sm:text-sm glass-input" />
-                  </div>
-                  <div>
-                    <label for="swap-partner-date" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Partner Shift / Off Date</label>
-                    <input type="text" id="swap-partner-date" required placeholder="e.g., 06 Dec (10:00 AM - 7:00 PM)"
-                      class="w-full px-3 py-2 text-xs sm:text-sm glass-input" />
-                  </div>
-                </div>
-
-                <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-400">To (Colleague):</span>
-                    <strong id="swap-to-email-preview" class="font-mono text-cyan-300 truncate">Select colleague above</strong>
-                  </div>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-400">CC (Team Lead &amp; WFM):</span>
-                    <strong id="swap-cc-email-preview" class="font-mono text-indigo-300 truncate">—</strong>
-                  </div>
-                </div>
-
-                <button type="submit" class="btn-primary-gradient w-full py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2">
-                  <i class="fa-solid fa-envelope-circle-check"></i>
-                  <span>Send Swap Email (CC Lead) &amp; Log</span>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button type="submit" class="req-submit-btn btn-primary-gradient flex-1 font-bold rounded-xl inline-flex items-center justify-center gap-2.5 shadow-lg">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  <span>Submit &amp; Notify Workforce</span>
                 </button>
-              </form>
-            </section>
+                <button type="button" onclick="openLeaveRequestEmailClient()" class="req-submit-btn font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-100 border border-white/15 inline-flex items-center justify-center gap-2" title="Open pre-filled email to Workforce &amp; Team Lead">
+                  <i class="fa-solid fa-envelope text-cyan-400"></i>
+                  <span>Send Email</span>
+                </button>
+              </div>
+            </form>
+          </section>
 
-            <!-- Card 3: Shift Preference Request -->
-            <section class="glass-panel p-6 space-y-4">
-              <div>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/25 mb-1.5">
+          <!-- Card 2: Shift Swap or Off Day Swap Email (Same LOB Only + CC Team Lead) -->
+          <section class="glass-panel p-7 sm:p-8 flex flex-col justify-between space-y-6">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
+                  <i class="fa-solid fa-right-left"></i>Same LOB Only
+                </span>
+                <span id="swap-lob-rule-pill" class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-white/10 text-slate-200">LOB</span>
+              </div>
+              <h3 class="req-card-title font-extrabold text-white">Shift / Off Day Swap Request</h3>
+              <p class="req-card-desc text-slate-300">Swaps are restricted to colleagues within your same LOB, with your Team Lead &amp; Workforce automatically CC'd.</p>
+            </div>
+
+            <form onsubmit="submitAgentSwapRequest(event)" class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="swap-type-select" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Swap Type</label>
+                  <select id="swap-type-select" required class="w-full glass-input">
+                    <option value="Shift Swap">Shift Swap</option>
+                    <option value="Off Day Swap">Off Day Swap</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="swap-colleague-select" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Same-LOB Colleague</label>
+                  <select id="swap-colleague-select" required onchange="onSwapColleagueChange()" class="w-full glass-input">
+                    <option value="">Select same-LOB colleague...</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="swap-my-date" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Your Shift / Off Date</label>
+                  <input type="text" id="swap-my-date" required placeholder="e.g., 05 Dec (8:00 AM - 5:00 PM)"
+                    class="w-full glass-input" />
+                </div>
+                <div>
+                  <label for="swap-partner-date" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Partner Shift / Off Date</label>
+                  <input type="text" id="swap-partner-date" required placeholder="e.g., 06 Dec (5:00 PM - 2:00 AM)"
+                    class="w-full glass-input" />
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-slate-400">To (Colleague):</span>
+                  <strong id="swap-to-email-preview" class="font-mono text-cyan-300 break-all">Select colleague above</strong>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-slate-400">CC (Team Lead &amp; WFM):</span>
+                  <strong id="swap-cc-email-preview" class="font-mono text-indigo-300 break-all">—</strong>
+                </div>
+              </div>
+
+              <button type="submit" class="req-submit-btn btn-primary-gradient w-full font-bold rounded-xl inline-flex items-center justify-center gap-2.5 shadow-lg">
+                <i class="fa-solid fa-envelope-circle-check"></i>
+                <span>Send Swap Email (CC Lead) &amp; Log</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- Card 3: Shift Preference Request (Spans full width on xl so it is super roomy) -->
+          <section class="glass-panel p-7 sm:p-8 xl:col-span-2 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/25">
                   <i class="fa-solid fa-clock-rotate-left"></i>Schedule Planning
                 </span>
-                <h3 class="text-base font-bold text-white">Shift Preference Request</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Submit your preferred shift timing and off days for upcoming Workforce roster planning.</p>
+                <h3 class="req-card-title font-extrabold text-white">Shift Preference Request</h3>
+                <p class="req-card-desc text-slate-300">Submit your preferred shift timing, preferred off days, and optional university schedule proof for upcoming Workforce roster planning.</p>
               </div>
+            </div>
 
-              <form onsubmit="submitShiftPreferenceRequest(event)" class="space-y-3.5">
+            <form onsubmit="submitShiftPreferenceRequest(event)" class="space-y-5">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
-                  <label for="pref-shift-window" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Preferred Shift Timing</label>
-                  <select id="pref-shift-window" required class="w-full px-3 py-2 text-xs sm:text-sm glass-input">
+                  <label for="pref-shift-window" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Preferred Shift Timing</label>
+                  <select id="pref-shift-window" required class="w-full glass-input">
                     <option value="1:00 AM to 10:00 AM">1:00 AM to 10:00 AM</option>
                     <option value="8:00 AM to 5:00 PM">8:00 AM to 5:00 PM</option>
                     <option value="5:00 PM to 2:00 AM">5:00 PM to 2:00 AM</option>
                   </select>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="pref-off-days" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Preferred Off Days</label>
-                    <input type="text" id="pref-off-days" required placeholder="e.g., Friday & Saturday"
-                      class="w-full px-3 py-2 text-xs sm:text-sm glass-input" />
-                  </div>
-                  <div>
-                    <label for="pref-effective-from" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Effective From</label>
-                    <input type="date" id="pref-effective-from" required
-                      class="w-full px-3 py-2 text-xs sm:text-sm glass-input" />
-                  </div>
+                <div>
+                  <label for="pref-off-days" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Preferred Off Days</label>
+                  <input type="text" id="pref-off-days" required placeholder="e.g., Friday & Saturday"
+                    class="w-full glass-input" />
                 </div>
 
                 <div>
-                  <label for="pref-notes" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Reason / Notes</label>
+                  <label for="pref-effective-from" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Effective From</label>
+                  <input type="date" id="pref-effective-from" required
+                    class="w-full glass-input" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+                <div>
+                  <label for="pref-notes" class="req-field-label block font-bold uppercase text-slate-300 mb-2">Reason / Notes</label>
                   <textarea id="pref-notes" rows="2" placeholder="Optional reason for shift or off-day preference..."
-                    class="w-full px-3 py-2 text-xs sm:text-sm glass-input"></textarea>
+                    class="w-full glass-input"></textarea>
                 </div>
 
                 <div>
-                  <label for="pref-attachment" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">University Schedule / Exam Screenshot (Optional)</label>
-                  <label class="flex items-center justify-between gap-2 px-3 py-2 text-xs glass-input cursor-pointer hover:border-purple-400/50 transition">
-                    <span id="pref-attachment-label" class="text-slate-400 truncate">
-                      <i class="fa-solid fa-image text-purple-300 mr-1.5"></i>Upload university exam screenshot...
+                  <label for="pref-attachment" class="req-field-label block font-bold uppercase text-slate-300 mb-2">University Schedule / Exam Screenshot (Optional)</label>
+                  <label class="flex items-center justify-between gap-3 px-4 py-3 text-sm glass-input cursor-pointer hover:border-purple-400/50 transition">
+                    <span id="pref-attachment-label" class="text-slate-300 truncate">
+                      <i class="fa-solid fa-image text-purple-300 mr-2"></i>Upload university exam screenshot...
                     </span>
-                    <span class="px-2 py-0.5 rounded-lg bg-white/10 text-[11px] font-semibold text-slate-200 shrink-0">Browse</span>
+                    <span class="px-3 py-1 rounded-lg bg-white/10 text-xs font-semibold text-white shrink-0">Browse</span>
                     <input type="file" id="pref-attachment" accept="image/*" onchange="handleRequestImageSelection('pref-attachment', 'pref-attachment-label', 'pref-attachment-preview', 'pref')" class="hidden" />
                   </label>
-                  <div id="pref-attachment-preview" class="hidden mt-2 flex items-center justify-between gap-2 p-2 rounded-xl bg-white/5 border border-white/10">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <img id="pref-attachment-thumb" src="" alt="Preview" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0" />
-                      <span id="pref-attachment-name" class="text-[11px] text-slate-300 truncate"></span>
+                  <div id="pref-attachment-preview" class="hidden mt-3 flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img id="pref-attachment-thumb" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0" />
+                      <span id="pref-attachment-name" class="text-xs sm:text-sm text-slate-200 truncate"></span>
                     </div>
-                    <button type="button" onclick="clearRequestImageSelection('pref-attachment', 'pref-attachment-label', 'pref-attachment-preview', 'pref')" class="px-2 py-1 text-[11px] rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">Remove</button>
+                    <button type="button" onclick="clearRequestImageSelection('pref-attachment', 'pref-attachment-label', 'pref-attachment-preview', 'pref')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-200 hover:bg-rose-500/30">Remove</button>
                   </div>
                 </div>
+              </div>
 
-                <button type="submit" class="btn-primary-gradient w-full py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2">
+              <div class="pt-1">
+                <button type="submit" class="req-submit-btn btn-primary-gradient w-full sm:w-auto sm:min-w-[320px] font-bold rounded-xl inline-flex items-center justify-center gap-2.5 shadow-lg">
                   <i class="fa-solid fa-calendar-check"></i>
                   <span>Submit Shift Preference to WFM</span>
                 </button>
-              </form>
-            </section>
-          </div>
-
-          <!-- Agent's Submitted Leave, Swap & Shift Preference History -->
-          <section class="glass-panel overflow-hidden">
-            <div class="px-5 py-4 border-b border-white/10">
-              <h3 class="text-sm font-bold text-white">My Submitted Requests &amp; Swaps</h3>
-              <p class="text-xs text-slate-400">Live status updates from Workforce</p>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr class="border-b border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-white/5">
-                    <th class="py-2.5 px-4">Type</th>
-                    <th class="py-2.5 px-3">Dates / Swap Details</th>
-                    <th class="py-2.5 px-3 text-center">Days</th>
-                    <th class="py-2.5 px-3">Submitted</th>
-                    <th class="py-2.5 px-4 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="emp-requests-history-tbody" class="divide-y divide-white/10"></tbody>
-              </table>
-            </div>
+              </div>
+            </form>
           </section>
         </div>
 
-        <!-- AGENT SUB-TAB 4: LEADER MY TEAM VIEW -->
-        <div id="emp-subtab-myteam" class="hidden space-y-5 animate-view-in">
-          <section class="glass-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Agent's Submitted Leave, Swap & Shift Preference History -->
+        <section class="glass-panel overflow-hidden">
+          <div class="px-6 py-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-white">My Team Full Metrics &amp; Leave Roster</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Live Attendance, Adherence, Utilization, Absent Days, Lateness, Lost Time, and Leave Balances for your direct reports</p>
+              <h3 class="text-lg font-extrabold text-white">My Submitted Requests &amp; Swaps</h3>
+              <p class="text-sm text-slate-300">Live status updates and Workforce review history</p>
             </div>
-            <span id="leader-team-count-pill" class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">0 Agents</span>
-          </section>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 font-bold uppercase tracking-wider text-slate-300 bg-white/5">
+                  <th class="py-3.5 px-5">Type</th>
+                  <th class="py-3.5 px-4">Dates / Swap Details</th>
+                  <th class="py-3.5 px-4 text-center">Days</th>
+                  <th class="py-3.5 px-4">Submitted</th>
+                  <th class="py-3.5 px-5 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="emp-requests-history-tbody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
 
-          <section class="glass-panel overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="border-b border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-white/5">
-                    <th class="py-3 px-4">ID &amp; Agent</th>
-                    <th class="py-3 px-2.5 text-right">Attendance %</th>
-                    <th class="py-3 px-2.5 text-right">Adherence %</th>
-                    <th class="py-3 px-2.5 text-right">Utilization %</th>
-                    <th class="py-3 px-2.5 text-center">Absent Days</th>
-                    <th class="py-3 px-2.5 text-center">Late Cnt / Min</th>
-                    <th class="py-3 px-2.5 text-center">Lost Mins / Hrs</th>
-                    <th class="py-3 px-2.5 text-center">AN / CL / SK / PH</th>
-                    <th class="py-3 px-4 text-right">Leave Remaining</th>
-                  </tr>
-                </thead>
-                <tbody id="leader-team-tbody" class="divide-y divide-white/10"></tbody>
-              </table>
-            </div>
-          </section>
-        </div>
+      <!-- AGENT SUB-TAB 4: LEADER MY TEAM VIEW -->
+      <div id="emp-subtab-myteam" class="hidden space-y-5 animate-view-in">
+        <section class="glass-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white">My Team Full Metrics &amp; Leave Roster</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Live Attendance, Adherence, Utilization, Absent Days, Lateness, Lost Time, and Leave Balances for your direct reports</p>
+          </div>
+          <span id="leader-team-count-pill" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">0 Agents</span>
+        </section>
+
+        <section class="glass-panel overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-slate-400 bg-white/5">
+                  <th class="py-3.5 px-4">ID &amp; Agent</th>
+                  <th class="py-3.5 px-3 text-right">Attendance %</th>
+                  <th class="py-3.5 px-3 text-right">Adherence %</th>
+                  <th class="py-3.5 px-3 text-right">Utilization %</th>
+                  <th class="py-3.5 px-3 text-center">Absent Days</th>
+                  <th class="py-3.5 px-3 text-center">Late Cnt / Min</th>
+                  <th class="py-3.5 px-3 text-center">Lost Mins / Hrs</th>
+                  <th class="py-3.5 px-3 text-center">AN / CL / SK / PH</th>
+                  <th class="py-3.5 px-4 text-right">Leave Remaining</th>
+                </tr>
+              </thead>
+              <tbody id="leader-team-tbody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </div>
   </main>
@@ -1216,6 +1360,20 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Base Monthly Rate</label>
+            <select id="agent-rate" class="w-full px-3 py-2 text-xs font-mono glass-input">
+              <option value="1.25">1.25 / mo</option>
+              <option value="1.75">1.75 / mo</option>
+              <option value="2.5">2.50 / mo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">1.75 Upgrade Date (Optional)</label>
+            <input type="date" id="agent-senior-from" class="w-full px-3 py-2 text-xs glass-input" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">2026 Base Annual Taken</label>
             <input type="number" step="0.5" id="agent-used-days" value="0" class="w-full px-3 py-2 text-xs font-mono glass-input" />
           </div>
@@ -1232,27 +1390,48 @@
     </div>
   </div>
 
-  <!-- MODAL 3: ACCRUAL RULES -->
-  <div id="schedule-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-modal w-full max-w-lg p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-bold text-white">Accrual Tiers &amp; Carryover Rules</h3>
-        <button type="button" onclick="closeScheduleModal()" class="p-2 rounded-xl hover:bg-white/10 text-slate-400">
+  <!-- MODAL 2B: BULK EDIT JOINING DATES & RATES -->
+  <div id="bulk-dates-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-modal w-full max-w-4xl p-6 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white">Bulk Edit Joining Dates &amp; Monthly Accrual Rates</h3>
+          <p class="text-xs text-slate-400">Update any agent's Joining Date, Base Rate, or 1.75 Upgrade Date below—or paste <span class="font-mono text-cyan-300">ID [Tab/Comma] YYYY-MM-DD [Tab/Comma] Rate</span>.</p>
+        </div>
+        <button type="button" onclick="closeBulkDatesModal()" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="space-y-3 text-xs text-slate-300">
-        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
-          <strong class="text-cyan-300 block mb-1">Monthly Accrual Rates (Added every 1st of the Month)</strong>
-          <ul class="list-disc pl-4 space-y-1 text-slate-300">
-            <li><strong>1.25 days/month</strong> — Standard Probation &amp; First-Year Tier</li>
-            <li><strong>1.75 days/month</strong> — Senior Tier (e.g., Mostafa Mohamed Hosny #865 starting 01-May-2027)</li>
-            <li><strong>2.50 days/month</strong> — Leadership &amp; Tenure Tier</li>
-          </ul>
-        </div>
-        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
-          <strong class="text-amber-300 block mb-1">Negative Balance Carryover into New Year (2027)</strong>
-          <p>If an agent ends 2026 with a negative leave balance, that exact deficit automatically carries into 2027 and deducts month-by-month as new 2027 monthly accruals are earned.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
+        <textarea id="bulk-dates-paste-box" rows="2" placeholder="Optional quick paste: 865, 2026-05-04, 1.25 (one per line)"
+          class="sm:col-span-2 px-3 py-2 text-xs font-mono glass-input"></textarea>
+        <button type="button" onclick="applyPastedJoiningDates()"
+          class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30">
+          <i class="fa-solid fa-paste mr-1.5"></i>Apply Pasted Rows
+        </button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 border border-white/10 rounded-xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-slate-900/95 border-b border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <tr>
+              <th class="py-2.5 px-3">ID &amp; Agent</th>
+              <th class="py-2.5 px-3">LOB</th>
+              <th class="py-2.5 px-3">Joining Date</th>
+              <th class="py-2.5 px-3">Base Rate</th>
+              <th class="py-2.5 px-3">1.75 Upgrade Date</th>
+            </tr>
+          </thead>
+          <tbody id="bulk-dates-tbody" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-white/10 shrink-0">
+        <span class="text-[11px] text-slate-400">All changes persist automatically across Google Sheet syncs &amp; sessions.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeBulkDatesModal()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-white/5 text-slate-300">Cancel</button>
+          <button type="button" onclick="saveBulkDatesChanges()" class="btn-primary-gradient px-4 py-2 text-xs font-semibold rounded-xl">Save All Dates &amp; Rates</button>
         </div>
       </div>
     </div>
@@ -1308,7 +1487,7 @@
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_MASTER_SHEET_URL = "https://docs.google.com/spreadsheets/d/1OuGy00FQkf0vcpbXgoPP2u72tvOdN4BNMs6xFO7OgTk/edit?usp=sharing";
-    const LOCAL_AGENTS_STORAGE_KEY = 'tempo_agents_roster_v4';
+    const LOCAL_AGENTS_STORAGE_KEY = 'tempo_agents_roster_v5';
     const LOCAL_SHEET_CFG_KEY = 'tempo_sheet_cfg_v4';
     const LOCAL_REQUESTS_STORAGE_KEY = 'tempo_leave_requests_v1';
     const WORKFORCE_DEFAULT_EMAILS = ['mostafa.adel@tempo.fit', 'halim@tempo.fit'];
@@ -1400,66 +1579,66 @@
 
     function getDefaultAgents() {
       const rawRoster = [
-        { empId: '868', name: 'Abdelrahman Fathy', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-01-12', rate: 1.25, usedDays: 6, casualUsedDays: 0, metrics: { attendancePct: '100.0%', adherencePct: '99%', utilizationPct: '100.0%', offDays: 8, attendedDays: 19, latenessCount: 9, latenessMinutes: 138 } },
+        { empId: '868', name: 'Abdelrahman Fathy', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 6, casualUsedDays: 0, metrics: { attendancePct: '100.0%', adherencePct: '99%', utilizationPct: '100.0%', offDays: 8, attendedDays: 19, latenessCount: 9, latenessMinutes: 138 } },
         { empId: '875', name: 'Ahmed Essam', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-02-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 2, attendedDays: 4 } },
-        { empId: '914', name: 'Ahmed Keshk', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-05-04', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '755', name: 'Aida Clement', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2025-06-15', rate: 1.75, usedDays: 13, casualUsedDays: 0, metrics: { attendancePct: '100.0%', adherencePct: '99%', offDays: 6, attendedDays: 18, an: 3, latenessCount: 7, latenessMinutes: 52, earlyLeaveCount: 1 } },
-        { empId: '922', name: 'Alaa Mousa', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-06-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '83.3%', adherencePct: '99%', absentDays: 3, offDays: 9, attendedDays: 15, upl: 3, latenessCount: 1, latenessMinutes: 93 } },
-        { empId: '880', name: 'Ammar Ahmed', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-02-10', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '94.7%', adherencePct: '99%', absentDays: 1, offDays: 8, attendedDays: 18, upl: 1, latenessCount: 6, latenessMinutes: 58, earlyLeaveCount: 1 } },
-        { empId: '908', name: 'Amr El Torgman', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-04-15', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '88.9%', absentDays: 2, offDays: 9, attendedDays: 16, upl: 2 } },
-        { empId: '876', name: 'Andrew Osama Khalil', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-02-01', rate: 1.25, usedDays: 1, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18, earlyLeaveCount: 1 } },
-        { empId: '850', name: 'Ashraf Essam', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2025-11-01', rate: 1.25, usedDays: 14, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 14, an: 5, latenessCount: 3, latenessMinutes: 3 } },
-        { empId: '851', name: 'Hala Ayman', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2025-11-01', rate: 1.25, usedDays: 12, casualUsedDays: 0, metrics: { attendancePct: '90.0%', adherencePct: '99%', absentDays: 2, offDays: 7, attendedDays: 18, upl: 2, latenessCount: 15, latenessMinutes: 76, earlyLeaveCount: 1, lostMinutes: 169 } },
-        { empId: '476', name: 'Hassan Khallaf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2024-03-01', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 9, attendedDays: 18, latenessCount: 7, latenessMinutes: 78, earlyLeaveCount: 1 } },
-        { empId: '882', name: 'Ibrahem Mohamed Mosbah', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-02-15', rate: 1.25, usedDays: 4, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19, earlyLeaveCount: 1 } },
-        { empId: '909', name: 'Khaled Ahmed Abbas', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-04-15', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '89.5%', absentDays: 2, offDays: 7, attendedDays: 17, upl: 2 } },
-        { empId: '174', name: 'Mohab Magdy', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2023-05-01', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 16, an: 3, earlyLeaveCount: 1 } },
-        { empId: '889', name: 'Mohamed Faheem', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-03-01', rate: 1.25, usedDays: 1, casualUsedDays: 0, metrics: { adherencePct: '97%', offDays: 8, attendedDays: 18, an: 1, latenessCount: 7, latenessMinutes: 329 } },
-        { empId: '912', name: 'Mohamed Shebl', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-05-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '878', name: 'Mostafa Ashraf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-02-05', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 13, an: 5, latenessCount: 1, latenessMinutes: 5, earlyLeaveCount: 1 } },
+        { empId: '914', name: 'Ahmed Keshk', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '755', name: 'Aida Clement', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2023-02-06', rate: 1.75, usedDays: 13, casualUsedDays: 0, metrics: { attendancePct: '100.0%', adherencePct: '99%', offDays: 6, attendedDays: 18, an: 3, latenessCount: 7, latenessMinutes: 52, earlyLeaveCount: 1 } },
+        { empId: '922', name: 'Alaa Mousa', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '83.3%', adherencePct: '99%', absentDays: 3, offDays: 9, attendedDays: 15, upl: 3, latenessCount: 1, latenessMinutes: 93 } },
+        { empId: '880', name: 'Ammar Ahmed', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '94.7%', adherencePct: '99%', absentDays: 1, offDays: 8, attendedDays: 18, upl: 1, latenessCount: 6, latenessMinutes: 58, earlyLeaveCount: 1 } },
+        { empId: '908', name: 'Amr El Torgman', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '88.9%', absentDays: 2, offDays: 9, attendedDays: 16, upl: 2 } },
+        { empId: '876', name: 'Andrew Osama Khalil', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-06-08', rate: 1.25, seniorFrom: '2027-06-01', usedDays: 1, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18, earlyLeaveCount: 1 } },
+        { empId: '850', name: 'Ashraf Essam', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2025-01-20', rate: 1.75, usedDays: 14, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 14, an: 5, latenessCount: 3, latenessMinutes: 3 } },
+        { empId: '851', name: 'Hala Ayman', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2025-07-14', rate: 1.25, seniorFrom: '2026-07-01', usedDays: 12, casualUsedDays: 0, metrics: { attendancePct: '90.0%', adherencePct: '99%', absentDays: 2, offDays: 7, attendedDays: 18, upl: 2, latenessCount: 15, latenessMinutes: 76, earlyLeaveCount: 1, lostMinutes: 169 } },
+        { empId: '476', name: 'Hassan Khallaf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2022-03-07', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 9, attendedDays: 18, latenessCount: 7, latenessMinutes: 78, earlyLeaveCount: 1 } },
+        { empId: '882', name: 'Ibrahem Mohamed Mosbah', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 4, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19, earlyLeaveCount: 1 } },
+        { empId: '909', name: 'Khaled Ahmed Abbas', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '89.5%', absentDays: 2, offDays: 7, attendedDays: 17, upl: 2 } },
+        { empId: '174', name: 'Mohab Magdy', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2021-04-05', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 16, an: 3, earlyLeaveCount: 1 } },
+        { empId: '889', name: 'Mohamed Faheem', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 1, casualUsedDays: 0, metrics: { adherencePct: '97%', offDays: 8, attendedDays: 18, an: 1, latenessCount: 7, latenessMinutes: 329 } },
+        { empId: '912', name: 'Mohamed Shebl', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '878', name: 'Mostafa Ashraf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 13, an: 5, latenessCount: 1, latenessMinutes: 5, earlyLeaveCount: 1 } },
         { empId: '865', name: 'Mostafa Mohamed Hosny', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 5, casualUsedDays: 0, metrics: { attendancePct: '90.9%', absentDays: 1, offDays: 6, attendedDays: 10, sk: 1, an: 10, earlyLeaveCount: 1 } },
-        { empId: '523', name: 'Nada Ashraf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2024-07-01', rate: 1.75, usedDays: 18, casualUsedDays: 0, metrics: { attendancePct: '94.4%', adherencePct: '99%', absentDays: 1, offDays: 9, attendedDays: 17, cl: 1, latenessCount: 11, latenessMinutes: 80, earlyLeaveCount: 1 } },
-        { empId: '913', name: 'Noureldin Mahmoud Hassan', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-05-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '873', name: 'Salma Atef', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-01-20', rate: 1.25, usedDays: 4, casualUsedDays: 0, metrics: { attendancePct: '95.0%', adherencePct: '99%', absentDays: 1, offDays: 7, attendedDays: 19, upl: 1, latenessCount: 9, latenessMinutes: 60 } },
-        { empId: '869', name: 'Stephan Radu Onose', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-01-12', rate: 1.25, usedDays: 5, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 18, an: 1, latenessCount: 2, latenessMinutes: 10, earlyLeaveCount: 1 } },
-        { empId: '903', name: 'Yussif Zayed', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-04-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20, earlyLeaveCount: 1 } },
-        { empId: '915', name: 'Ahmed Abbas', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-05-04', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '906', name: 'Howida Mattar', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-04-10', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '907', name: 'Rowan Ashour', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-04-10', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '88.9%', absentDays: 2, offDays: 9, attendedDays: 16, upl: 2 } },
-        { empId: '902', name: 'Ruben Joseph', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-04-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '917', name: 'Tarneem Elnaggar', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-05-10', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '84.2%', adherencePct: '99%', absentDays: 3, offDays: 7, attendedDays: 16, upl: 3, earlyLeaveCount: 1, earlyLeaveLostHours: 60 } },
-        { empId: '910', name: 'Abdelrahman Amr', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-04-20', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '95.0%', absentDays: 1, offDays: 7, attendedDays: 19, upl: 1 } },
-        { empId: '920', name: 'Youssef Mohamed gamel', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '87.5%', absentDays: 1, offDays: 3, attendedDays: 7, upl: 1 } },
-        { empId: '921', name: 'Abdelrahman Mostafa', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-15', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 2 } },
-        { empId: '918', name: 'Ahmed Ali', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
-        { empId: '919', name: 'Dana Khalifa', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-10', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 3 } },
-        { empId: '923', name: 'Hassan Magdy Hassan', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-10', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 5 } },
-        { empId: '905', name: 'Mai Sobea', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
-        { empId: '911', name: 'Shahd Hussein', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
-        { empId: '904', name: 'Yara farid', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 6 } },
-        { empId: '234', name: 'Khaled El Sabban', lob: 'Operation Manager', supervisor: 'Nancy Elsharony', joiningDate: '2022-01-01', rate: 2.5, role: 'admin', usedDays: 10, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '832', name: 'Ahmed Abdelghany', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2025-09-01', rate: 1.25, usedDays: 9, casualUsedDays: 0, metrics: { attendancePct: '95.0%', adherencePct: '99%', absentDays: 1, offDays: 7, attendedDays: 19, cl: 1, latenessCount: 1, latenessMinutes: 63 } },
-        { empId: '705', name: 'Fatma Mohammed', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2025-03-01', rate: 1.75, usedDays: 11, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 8, an: 12, latenessCount: 3, latenessMinutes: 63 } },
-        { empId: '816', name: 'Hagar Alaa', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2025-08-01', rate: 1.25, usedDays: 16, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 20, latenessCount: 2, latenessMinutes: 79 } },
-        { empId: '194', name: 'Heba El Sobky', lob: 'QA Lead', supervisor: 'Nancy Elsharony', joiningDate: '2022-06-01', rate: 2.5, usedDays: 13, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 18, an: 2 } },
-        { empId: '891', name: 'Muhra Khaled', lob: 'Real-Time Analyst', supervisor: 'Mohamed Halim', joiningDate: '2026-03-05', rate: 1.25, role: 'admin', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '901', name: 'Mohra Khaled', lob: 'Real-Time Analyst', supervisor: 'Mohamed Halim', joiningDate: '2026-03-05', rate: 1.25, role: 'admin', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '900', name: 'Menna Yasser', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-03-15', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '531', name: 'Ariath Piol', lob: 'Social Media', supervisor: 'Lina Hesham', joiningDate: '2024-08-01', rate: 1.75, usedDays: 8, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '530', name: 'Job James', lob: 'Social Media', supervisor: 'Lina Hesham', joiningDate: '2024-08-01', rate: 1.75, usedDays: 3, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '224', name: 'Lina Hesham', lob: 'Social Media', supervisor: 'Mohamed Mounir', joiningDate: '2023-02-01', rate: 2.5, usedDays: 8, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 18, an: 2 } },
-        { empId: '805', name: 'Rima Khaled', lob: 'T2/Cancellation', supervisor: 'Ahmed El Sawy', joiningDate: '2025-07-15', rate: 1.25, usedDays: 9, casualUsedDays: 0, metrics: { attendancePct: '77.8%', adherencePct: '97%', absentDays: 4, offDays: 9, attendedDays: 14, sk: 4, latenessCount: 6, latenessMinutes: 207, earlyLeaveCount: 1 } },
-        { empId: '467', name: 'Emad Mohamed', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2024-02-15', rate: 1.75, usedDays: 18, casualUsedDays: 0, metrics: { attendancePct: '75.0%', adherencePct: '99%', absentDays: 5, offDays: 7, attendedDays: 15, cl: 1, upl: 4, latenessCount: 5, latenessMinutes: 51 } },
-        { empId: '808', name: 'Noha Radwan', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2025-07-15', rate: 1.25, usedDays: 11, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 17, an: 3, latenessCount: 5, latenessMinutes: 18 } },
-        { empId: '792', name: 'Rashad Mohamed', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2025-07-01', rate: 1.25, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 18, an: 1, latenessCount: 2, latenessMinutes: 2 } },
-        { empId: '861', name: 'Shahd Emad', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2025-12-01', rate: 1.25, usedDays: 20, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18, latenessCount: 2, latenessMinutes: 4 } },
-        { empId: '209', name: 'Ahmed Mahmoud', lob: 'T2/Tech', supervisor: 'Khaled El Sabban', joiningDate: '2023-09-01', rate: 1.75, usedDays: 7, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 17, an: 3, latenessCount: 3, latenessMinutes: 76 } },
-        { empId: '787', name: 'Khaled ahmed mohamed yousof', lob: 'T2/Tech', supervisor: 'Khaled El Sabban', joiningDate: '2025-06-20', rate: 1.25, usedDays: 14, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20, latenessCount: 3, latenessMinutes: 25 } },
-        { empId: '218', name: 'Ahmed Elsawy', lob: 'Team Lead', supervisor: 'Khaled El Sabban', joiningDate: '2023-10-01', rate: 2.5, usedDays: 7, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '212', name: 'Marwa Ahmed', lob: 'Team Lead', supervisor: 'Khaled El Sabban', joiningDate: '2023-09-15', rate: 2.5, usedDays: 11, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '180', name: 'Mohamed Mounir AbdMagid', lob: 'Team Lead-Change Integration Manager', supervisor: 'Nancy Elsharony', joiningDate: '2023-06-01', rate: 2.5, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '401', name: 'Mohamed Halim', lob: 'Workforce Manager', supervisor: 'Nancy Elsharony', joiningDate: '2024-01-01', rate: 2.5, role: 'admin', email: 'halim@tempo.fit', usedDays: 14, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '522', name: 'Mostafa Adel', lob: 'Workfroce Analyst', supervisor: 'Mohamed Halim', joiningDate: '2024-06-15', rate: 1.75, role: 'admin', email: 'mostafa.adel@tempo.fit', usedDays: 10, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18 } }
+        { empId: '523', name: 'Nada Ashraf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2022-07-25', rate: 1.75, usedDays: 18, casualUsedDays: 0, metrics: { attendancePct: '94.4%', adherencePct: '99%', absentDays: 1, offDays: 9, attendedDays: 17, cl: 1, latenessCount: 11, latenessMinutes: 80, earlyLeaveCount: 1 } },
+        { empId: '913', name: 'Noureldin Mahmoud Hassan', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
+        { empId: '873', name: 'Salma Atef', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 4, casualUsedDays: 0, metrics: { attendancePct: '95.0%', adherencePct: '99%', absentDays: 1, offDays: 7, attendedDays: 19, upl: 1, latenessCount: 9, latenessMinutes: 60 } },
+        { empId: '869', name: 'Stephan Radu Onose', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 5, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 18, an: 1, latenessCount: 2, latenessMinutes: 10, earlyLeaveCount: 1 } },
+        { empId: '903', name: 'Yussif Zayed', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20, earlyLeaveCount: 1 } },
+        { empId: '915', name: 'Ahmed Abbas', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '906', name: 'Howida Mattar', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
+        { empId: '907', name: 'Rowan Ashour', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '88.9%', absentDays: 2, offDays: 9, attendedDays: 16, upl: 2 } },
+        { empId: '902', name: 'Ruben Joseph', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '917', name: 'Tarneem Elnaggar', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '84.2%', adherencePct: '99%', absentDays: 3, offDays: 7, attendedDays: 16, upl: 3, earlyLeaveCount: 1, earlyLeaveLostHours: 60 } },
+        { empId: '910', name: 'Abdelrahman Amr', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '95.0%', absentDays: 1, offDays: 7, attendedDays: 19, upl: 1 } },
+        { empId: '920', name: 'Youssef Mohamed gamel', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '87.5%', absentDays: 1, offDays: 3, attendedDays: 7, upl: 1 } },
+        { empId: '921', name: 'Abdelrahman Mostafa', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-15', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 2 } },
+        { empId: '918', name: 'Ahmed Ali', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
+        { empId: '919', name: 'Dana Khalifa', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-10', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 3 } },
+        { empId: '923', name: 'Hassan Magdy Hassan', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-10', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 5 } },
+        { empId: '905', name: 'Mai Sobea', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
+        { empId: '911', name: 'Shahd Hussein', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
+        { empId: '904', name: 'Yara farid', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 6 } },
+        { empId: '234', name: 'Khaled El Sabban', lob: 'Operation Manager', supervisor: 'Nancy Elsharony', joiningDate: '2021-06-23', rate: 2.5, role: 'admin', usedDays: 10, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '832', name: 'Ahmed Abdelghany', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2024-08-05', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { attendancePct: '95.0%', adherencePct: '99%', absentDays: 1, offDays: 7, attendedDays: 19, cl: 1, latenessCount: 1, latenessMinutes: 63 } },
+        { empId: '705', name: 'Fatma Mohammed', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2022-11-21', rate: 1.75, usedDays: 11, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 8, an: 12, latenessCount: 3, latenessMinutes: 63 } },
+        { empId: '816', name: 'Hagar Alaa', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2024-04-29', rate: 1.75, usedDays: 16, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 20, latenessCount: 2, latenessMinutes: 79 } },
+        { empId: '194', name: 'Heba El Sobky', lob: 'QA Lead', supervisor: 'Nancy Elsharony', joiningDate: '2021-06-21', rate: 2.5, usedDays: 13, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 18, an: 2 } },
+        { empId: '891', name: 'Muhra Khaled', lob: 'Real-Time Analyst', supervisor: 'Mohamed Halim', joiningDate: '2026-09-14', rate: 1.25, seniorFrom: '2027-09-01', role: 'admin', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '901', name: 'Mohra Khaled', lob: 'Real-Time Analyst', supervisor: 'Mohamed Halim', joiningDate: '2026-09-14', rate: 1.25, seniorFrom: '2027-09-01', role: 'admin', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '900', name: 'Menna Yasser', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2021-09-06', rate: 1.75, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
+        { empId: '531', name: 'Ariath Piol', lob: 'Social Media', supervisor: 'Lina Hesham', joiningDate: '2022-07-25', rate: 1.75, usedDays: 8, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
+        { empId: '530', name: 'Job James', lob: 'Social Media', supervisor: 'Lina Hesham', joiningDate: '2022-07-25', rate: 1.75, usedDays: 3, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
+        { empId: '224', name: 'Lina Hesham', lob: 'Social Media', supervisor: 'Mohamed Mounir', joiningDate: '2024-06-03', rate: 2.5, usedDays: 8, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 18, an: 2 } },
+        { empId: '805', name: 'Rima Khaled', lob: 'T2/Cancellation', supervisor: 'Ahmed El Sawy', joiningDate: '2023-11-13', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { attendancePct: '77.8%', adherencePct: '97%', absentDays: 4, offDays: 9, attendedDays: 14, sk: 4, latenessCount: 6, latenessMinutes: 207, earlyLeaveCount: 1 } },
+        { empId: '467', name: 'Emad Mohamed', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2021-11-15', rate: 1.75, usedDays: 18, casualUsedDays: 0, metrics: { attendancePct: '75.0%', adherencePct: '99%', absentDays: 5, offDays: 7, attendedDays: 15, cl: 1, upl: 4, latenessCount: 5, latenessMinutes: 51 } },
+        { empId: '808', name: 'Noha Radwan', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2023-11-13', rate: 1.75, usedDays: 11, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 17, an: 3, latenessCount: 5, latenessMinutes: 18 } },
+        { empId: '792', name: 'Rashad Mohamed', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2023-03-13', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 18, an: 1, latenessCount: 2, latenessMinutes: 2 } },
+        { empId: '861', name: 'Shahd Emad', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2025-08-11', rate: 1.25, seniorFrom: '2026-08-01', usedDays: 20, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18, latenessCount: 2, latenessMinutes: 4 } },
+        { empId: '209', name: 'Ahmed Mahmoud', lob: 'T2/Tech', supervisor: 'Khaled El Sabban', joiningDate: '2021-06-21', rate: 1.75, usedDays: 7, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 17, an: 3, latenessCount: 3, latenessMinutes: 76 } },
+        { empId: '787', name: 'Khaled ahmed mohamed yousof', lob: 'T2/Tech', supervisor: 'Khaled El Sabban', joiningDate: '2023-03-13', rate: 1.75, usedDays: 14, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20, latenessCount: 3, latenessMinutes: 25 } },
+        { empId: '218', name: 'Ahmed Elsawy', lob: 'Team Lead', supervisor: 'Khaled El Sabban', joiningDate: '2021-06-21', rate: 2.5, usedDays: 7, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '212', name: 'Marwa Ahmed', lob: 'Team Lead', supervisor: 'Khaled El Sabban', joiningDate: '2021-06-21', rate: 2.5, usedDays: 11, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '180', name: 'Mohamed Mounir AbdMagid', lob: 'Team Lead-Change Integration Manager', supervisor: 'Nancy Elsharony', joiningDate: '2021-04-05', rate: 2.5, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '401', name: 'Mohamed Halim', lob: 'Workforce Manager', supervisor: 'Nancy Elsharony', joiningDate: '2021-09-01', rate: 2.5, role: 'admin', email: 'halim@tempo.fit', usedDays: 14, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
+        { empId: '522', name: 'Mostafa Adel', lob: 'Workfroce Analyst', supervisor: 'Mohamed Halim', joiningDate: '2022-07-25', rate: 1.75, role: 'admin', email: 'mostafa.adel@tempo.fit', usedDays: 10, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18 } }
       ];
 
       return rawRoster.map(item => {
@@ -1497,8 +1676,8 @@
     let activeEmployeeTab = 'metric';
     let currentDatePreset = 'today';
     let currentEmpDatePreset = 'today';
-    let selectedCycle2027Month = '2027-02-01';
-    let selectedEmpCycle2027Month = '2027-02-01';
+    let selectedCycle2027Month = '2027-01-01';
+    let selectedEmpCycle2027Month = '2027-01-01';
     let analyticsYear = 2026;
     let isSheetSyncInFlight = false;
     let autoSyncIntervalId = null;
@@ -1516,16 +1695,21 @@
       const today = getLiveToday();
       if (p === 'today') return today;
       if (p === 'next1st') return new Date(today.getFullYear(), today.getMonth() + 1, 1);
-      if (p === 'yearend') return new Date(2027, 0, 1); // 2026 EOY includes the 01 Jan 2027 payout
+      if (p === 'yearend') return new Date(2026, 11, 31); // 2026 EOY (31 Dec 2026) adds the final Dec payout
       if (p === 'cycle2027') return parseLocalDate(month2027Override || selectedCycle2027Month);
       return today;
     }
 
     function getFirstAccrualPayoutDate(joinDate) {
       // First accrual payout occurs on the 1st of the month following the joining date
-      // (unless joined on the 1st of a prior year, where 2026 cycle starts 01-Jan-26)
+      // (unless joined on the 1st of the month, where that 1st is the initial cycle date)
+      // Agents hired after the 15th of the month (e.g., 28 Sep 2026) begin on the 1st of the
+      // second following month (01 Nov 2026 -> 3 payouts in 2026 = 3.75 days by 2026 EOY).
       if (joinDate.getDate() === 1) {
         return new Date(joinDate.getFullYear(), joinDate.getMonth(), 1);
+      }
+      if (joinDate.getDate() > 15) {
+        return new Date(joinDate.getFullYear(), joinDate.getMonth() + 2, 1);
       }
       return new Date(joinDate.getFullYear(), joinDate.getMonth() + 1, 1);
     }
@@ -1541,15 +1725,19 @@
     function calculate2026Only(agent, refDate) {
       const joinDate = parseLocalDate(agent.joiningDate);
       const firstPayout = getFirstAccrualPayoutDate(joinDate);
-      // 2026 cycle runs from 01-Jan-2026 through 01-Jan-2027 (final 2026 payout)
-      const cycleEnd2026 = new Date(2027, 0, 1);
+      // 2026 cycle runs through 31-Dec-2026 (12 monthly payouts for full-year staff):
+      // - 01-Feb through 01-Nov = 10 payouts (17.50 on Today 29 Nov 2026),
+      //   01-Dec = 11th payout (19.25 on 1st of Next Month), and 31-Dec = 12th payout (21.00 at 2026 EOY).
+      // - Agents joining 28-Sep-2026 start on the 01-Nov cycle progression, yielding 3 monthly payouts
+      //   of 1.25 (01-Nov, 01-Dec, and 31-Dec) = 3.75 days by 2026 EOY.
+      const cycleEnd2026 = new Date(2026, 11, 31);
       const effectiveEnd = refDate > cycleEnd2026 ? cycleEnd2026 : refDate;
       let accrued = 0;
       const schedule = [];
 
       const milestones2026 = [];
-      for (let m = 0; m < 12; m++) milestones2026.push(new Date(2026, m, 1));
-      milestones2026.push(new Date(2027, 0, 1));
+      for (let m = 1; m <= 11; m++) milestones2026.push(new Date(2026, m, 1)); // 01-Feb to 01-Dec (11 payouts)
+      milestones2026.push(new Date(2026, 11, 31)); // 31-Dec-2026 (12th final 2026 payout)
 
       for (const mDate of milestones2026) {
         if (mDate < firstPayout || mDate > effectiveEnd) continue;
@@ -1589,12 +1777,12 @@
     }
 
     function get2026NegativeCarryover(agent) {
-      const end2026 = calculate2026Only(agent, new Date(2027, 0, 1));
+      const end2026 = calculate2026Only(agent, new Date(2026, 11, 31));
       return end2026.availableBalance < 0 ? Math.abs(end2026.availableBalance) : 0;
     }
 
     function calculateAgentLeave(agent, refDate) {
-      if (refDate <= new Date(2027, 0, 1)) {
+      if (refDate <= new Date(2026, 11, 31)) {
         return calculate2026Only(agent, refDate);
       }
 
@@ -1680,6 +1868,9 @@
       if (!canon) return raw;
       const existingInMemory = agents.find(a => String(a.empId) === empId);
       const resolvedPassword = raw.password || existingInMemory?.password || canon.password || '';
+      const resolvedJoiningDate = canon.joiningDate;
+      const resolvedRate = canon.rate;
+      const resolvedSeniorFrom = canon.seniorFrom || null;
       const mergedMetrics = buildDefaultMetrics({ ...(canon.metrics || {}), ...(raw.metrics || {}) });
 
       // Preserve the exact October baseline taken days when cached storage previously had 0
@@ -1698,9 +1889,9 @@
         email: raw.email || canon.email,
         lob: canon.lob,
         supervisor: canon.supervisor,
-        joiningDate: canon.joiningDate,
-        rate: canon.rate,
-        seniorFrom: canon.seniorFrom || null,
+        joiningDate: resolvedJoiningDate,
+        rate: resolvedRate,
+        seniorFrom: resolvedSeniorFrom,
         password: resolvedPassword,
         usedDays: safeOctAnnual,
         casualUsedDays: safeOctCasual,
@@ -2334,8 +2525,8 @@
 
       document.getElementById('emp-date-preset-bar')?.classList.toggle('hidden', tabName !== 'balance');
 
-      const activeClass = 'w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white shadow-xs transition shrink-0 md:shrink';
-      const inactiveClass = 'w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition shrink-0 md:shrink';
+      const activeClass = 'w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold rounded-xl bg-indigo-600 text-white shadow-xs transition';
+      const inactiveClass = 'w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition';
 
       const navBtns = {
         metric: document.getElementById('emp-nav-metric-btn'),
@@ -2421,8 +2612,8 @@
         const btn = document.getElementById(`emp-preset-${p}-btn`);
         if (btn) {
           btn.className = p === preset
-            ? 'px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white'
-            : 'px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10';
+            ? 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white'
+            : 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10';
         }
       });
       const target = (isAdminInAgentView && adminPreviewAgentId)
@@ -2495,7 +2686,11 @@
                 <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white/10 text-slate-200">${escapeHtml(agent.lob)}</span>
                 <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(agent.supervisor || '—')}</div>
               </td>
-              <td class="py-3 px-3 font-mono text-xs text-slate-300">${escapeHtml(agent.joiningDate)}</td>
+              <td class="py-3 px-3">
+                <input type="date" value="${escapeHtml(agent.joiningDate)}"
+                  onchange="inlineUpdateAgentJoiningDate('${agent.id}', this.value)"
+                  class="px-2 py-1 text-xs font-mono glass-input text-slate-200 w-[132px]" />
+              </td>
               <td class="py-3 px-3 text-center font-mono text-xs text-cyan-300">
                 ${formatNum(activeRate)}
                 ${agent.seniorFrom ? `<span class="block text-[10px] text-indigo-300">1.75 from ${escapeHtml(agent.seniorFrom)}</span>` : ''}
@@ -2535,20 +2730,9 @@
       document.getElementById('kpi-total-remaining').textContent = formatNum(totRemaining);
       document.getElementById('kpi-ref-date-label').textContent = `As of ${formatDateBadge(refDate)}`;
     }
-
-    async function adjustAgentLeave(agentId, kind, delta) {
-      const agent = agents.find(a => a.id === agentId);
-      if (!agent) return;
-      const is2027 = currentDatePreset === 'cycle2027';
-      if (kind === 'casual') {
-        if (is2027) agent.casualUsedDays2027 = Math.max(0, Number(agent.casualUsedDays2027 || 0) + delta);
-        else agent.casualUsedDays = Math.max(0, Number(agent.casualUsedDays || 0) + delta);
-      } else {
-        if (is2027) agent.usedDays2027 = Math.max(0, Number(agent.usedDays2027 || 0) + delta);
-        else agent.usedDays = Math.max(0, Number(agent.usedDays || 0) + delta);
-      }
-      await saveSingleAgentToCloud(agent);
-      renderDashboard();
+    function isMxOrWinsLob(lob) {
+      const norm = String(lob || '').trim().toLowerCase();
+      return norm === 'mx' || norm === 'wins';
     }
 
     function renderEmployeePortal(user) {
@@ -2560,6 +2744,8 @@
       document.getElementById('emp-header-meta').textContent = `${user.lob} • Lead: ${user.supervisor || 'N/A'} • Joined ${user.joiningDate}`;
 
       const m = buildDefaultMetrics(user.metrics || {});
+      const hasUtilMetric = isMxOrWinsLob(user.lob);
+
       document.getElementById('emp-metric-attendance').textContent = m.attendancePct;
       document.getElementById('emp-metric-attendance-bar').style.width = `${Math.min(100, parseFloat(m.attendancePct) || 0)}%`;
       document.getElementById('emp-metric-absent-days').textContent = String(m.absentDays);
@@ -2569,9 +2755,18 @@
       document.getElementById('emp-metric-lateness-count').textContent = String(m.latenessCount);
       document.getElementById('emp-metric-lateness-mins').textContent = String(m.latenessMinutes);
 
-      document.getElementById('emp-metric-utilization').textContent = m.utilizationPct || m.attendancePct;
-      document.getElementById('emp-metric-utilization-bar').style.width = `${Math.min(100, parseFloat(m.utilizationPct || m.attendancePct) || 0)}%`;
-      document.getElementById('emp-metric-lost-mins').textContent = String(m.lostMinutes);
+      const utilCard = document.getElementById('emp-utilization-card');
+      const topGrid = document.getElementById('emp-top-metrics-grid');
+      if (utilCard) utilCard.classList.toggle('hidden', !hasUtilMetric);
+      if (topGrid) {
+        topGrid.className = hasUtilMetric
+          ? 'grid grid-cols-1 md:grid-cols-3 gap-6'
+          : 'grid grid-cols-1 md:grid-cols-2 gap-6';
+      }
+
+      document.getElementById('emp-metric-utilization').textContent = hasUtilMetric ? (m.utilizationPct || m.attendancePct) : 'N/A';
+      document.getElementById('emp-metric-utilization-bar').style.width = hasUtilMetric ? `${Math.min(100, parseFloat(m.utilizationPct || m.attendancePct) || 0)}%` : '0%';
+      document.getElementById('emp-metric-lost-mins').textContent = hasUtilMetric ? String(m.lostMinutes) : '—';
       document.getElementById('emp-metric-lost-hours').textContent = String(m.earlyLeaveLostHours);
       document.getElementById('emp-metric-early-leave').textContent = String(m.earlyLeaveCount);
 
@@ -2602,7 +2797,7 @@
 
       const remEl = document.getElementById('emp-bal-remaining');
       remEl.textContent = formatNum(calc.availableBalance);
-      remEl.className = `text-2xl font-extrabold font-mono mt-1 ${calc.availableBalance < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+      remEl.className = `text-2xl sm:text-3xl font-extrabold font-mono mt-1.5 ${calc.availableBalance < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
 
       const schedTbody = document.getElementById('emp-schedule-tbody');
       if (schedTbody) {
@@ -2610,11 +2805,11 @@
           const net = row.cumulativeAccrued - calc.totalUsed;
           return `
             <tr class="hover:bg-white/5">
-              <td class="py-2.5 px-4 font-mono text-white">${escapeHtml(row.label)}</td>
-              <td class="py-2.5 px-3 text-center font-mono text-cyan-300">+${formatNum(row.rate)}</td>
-              <td class="py-2.5 px-3 text-right font-mono text-indigo-300">${formatNum(row.cumulativeAccrued)}</td>
-              <td class="py-2.5 px-3 text-right font-mono text-amber-300">-${formatNum(calc.totalUsed)}</td>
-              <td class="py-2.5 px-4 text-right font-mono font-bold ${net < 0 ? 'text-rose-400' : 'text-emerald-400'}">${formatNum(net)}</td>
+              <td class="py-3 px-5 font-mono text-white">${escapeHtml(row.label)}</td>
+              <td class="py-3 px-4 text-center font-mono text-cyan-300">+${formatNum(row.rate)}</td>
+              <td class="py-3 px-4 text-right font-mono text-indigo-300">${formatNum(row.cumulativeAccrued)}</td>
+              <td class="py-3 px-4 text-right font-mono text-amber-300">-${formatNum(calc.totalUsed)}</td>
+              <td class="py-3 px-5 text-right font-mono font-bold ${net < 0 ? 'text-rose-400' : 'text-emerald-400'}">${formatNum(net)}</td>
             </tr>
           `;
         }).join('');
@@ -2632,24 +2827,25 @@
       if (countPill) countPill.textContent = `${team.length} Agent${team.length === 1 ? '' : 's'}`;
 
       tbody.innerHTML = team.length === 0
-        ? `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">No direct reports found under ${escapeHtml(leader.name)}.</td></tr>`
+        ? `<tr><td colspan="9" class="py-8 text-center text-sm text-slate-400">No direct reports found under ${escapeHtml(leader.name)}.</td></tr>`
         : team.map(member => {
             const calc = calculateAgentLeave(member, refDate);
             const m = buildDefaultMetrics(member.metrics || {});
+            const hasUtil = isMxOrWinsLob(member.lob);
             return `
               <tr class="hover:bg-white/5 transition">
-                <td class="py-3 px-4">
+                <td class="py-3.5 px-4">
                   <div class="font-semibold text-white"><span class="font-mono text-cyan-300 mr-1.5">#${escapeHtml(member.empId)}</span>${escapeHtml(member.name)}</div>
-                  <div class="text-[11px] text-slate-400">${escapeHtml(member.lob)}</div>
+                  <div class="text-xs text-slate-400">${escapeHtml(member.lob)}</div>
                 </td>
-                <td class="py-3 px-2.5 text-right font-mono text-emerald-300">${escapeHtml(m.attendancePct)}</td>
-                <td class="py-3 px-2.5 text-right font-mono text-indigo-300">${escapeHtml(m.adherencePct)}</td>
-                <td class="py-3 px-2.5 text-right font-mono text-cyan-300">${escapeHtml(m.utilizationPct)}</td>
-                <td class="py-3 px-2.5 text-center font-mono font-bold ${Number(m.absentDays) > 0 ? 'text-amber-300' : 'text-slate-300'}">${m.absentDays}</td>
-                <td class="py-3 px-2.5 text-center font-mono text-slate-200">${m.latenessCount} / ${m.latenessMinutes}m</td>
-                <td class="py-3 px-2.5 text-center font-mono text-amber-200">${m.lostMinutes}m / ${m.earlyLeaveLostHours}h</td>
-                <td class="py-3 px-2.5 text-center font-mono text-slate-300">${m.an} / ${m.cl} / ${m.sk} / ${m.ph}</td>
-                <td class="py-3 px-4 text-right font-mono font-bold ${calc.availableBalance < 0 ? 'text-rose-400' : 'text-emerald-400'}">${formatNum(calc.availableBalance)}</td>
+                <td class="py-3.5 px-3 text-right font-mono text-emerald-300">${escapeHtml(m.attendancePct)}</td>
+                <td class="py-3.5 px-3 text-right font-mono text-indigo-300">${escapeHtml(m.adherencePct)}</td>
+                <td class="py-3.5 px-3 text-right font-mono ${hasUtil ? 'text-cyan-300' : 'text-slate-500'}">${hasUtil ? escapeHtml(m.utilizationPct) : 'N/A'}</td>
+                <td class="py-3.5 px-3 text-center font-mono font-bold ${Number(m.absentDays) > 0 ? 'text-amber-300' : 'text-slate-300'}">${m.absentDays}</td>
+                <td class="py-3.5 px-3 text-center font-mono text-slate-200">${m.latenessCount} / ${m.latenessMinutes}m</td>
+                <td class="py-3.5 px-3 text-center font-mono text-amber-200">${hasUtil ? `${m.lostMinutes}m` : 'N/A'} / ${m.earlyLeaveLostHours}h</td>
+                <td class="py-3.5 px-3 text-center font-mono text-slate-300">${m.an} / ${m.cl} / ${m.sk} / ${m.ph}</td>
+                <td class="py-3.5 px-4 text-right font-mono font-bold ${calc.availableBalance < 0 ? 'text-rose-400' : 'text-emerald-400'}">${formatNum(calc.availableBalance)}</td>
               </tr>
             `;
           }).join('');
@@ -2665,6 +2861,7 @@
 
       tbody.innerHTML = filtered.map(a => {
         const m = buildDefaultMetrics(a.metrics || {});
+        const hasUtil = isMxOrWinsLob(a.lob);
         return `
           <tr class="hover:bg-white/5">
             <td class="py-3 px-4">
@@ -2673,10 +2870,10 @@
             </td>
             <td class="py-3 px-2.5 text-right font-mono text-emerald-300">${escapeHtml(m.attendancePct)}</td>
             <td class="py-3 px-2.5 text-right font-mono text-indigo-300">${escapeHtml(m.adherencePct)}</td>
-            <td class="py-3 px-2.5 text-right font-mono text-cyan-300">${escapeHtml(m.utilizationPct)}</td>
+            <td class="py-3 px-2.5 text-right font-mono ${hasUtil ? 'text-cyan-300' : 'text-slate-500'}">${hasUtil ? escapeHtml(m.utilizationPct) : 'N/A'}</td>
             <td class="py-3 px-2.5 text-center font-mono text-amber-300">${m.absentDays}</td>
             <td class="py-3 px-2.5 text-center font-mono text-slate-200">${m.latenessCount} / ${m.latenessMinutes}m</td>
-            <td class="py-3 px-2.5 text-center font-mono text-amber-200">${m.lostMinutes}m / ${m.earlyLeaveLostHours}h</td>
+            <td class="py-3 px-2.5 text-center font-mono text-amber-200">${hasUtil ? `${m.lostMinutes}m` : 'N/A'} / ${m.earlyLeaveLostHours}h</td>
             <td class="py-3 px-2.5 text-center font-mono text-slate-300">${m.an} / ${m.cl} / ${m.sk} / ${m.ph}</td>
           </tr>
         `;
@@ -2700,7 +2897,7 @@
       if (!thead || !tbody) return;
 
       const months = analyticsYear === 2026
-        ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        ? ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec 1', '31 Dec']
         : ['Feb 27', 'Mar 27', 'Apr 27', 'May 27', 'Jun 27', 'Jul 27', 'Aug 27', 'Sep 27', 'Oct 27', 'Nov 27', 'Dec 27', 'Jan 28'];
 
       thead.innerHTML = `
@@ -2715,7 +2912,7 @@
         const deficit2026 = analyticsYear === 2027 ? get2026NegativeCarryover(agent) : 0;
         const cells = months.map((_, idx) => {
           const d = analyticsYear === 2026
-            ? new Date(2026, idx, 1)
+            ? (idx < 11 ? new Date(2026, idx + 1, 1) : new Date(2026, 11, 31))
             : (idx < 11 ? new Date(2027, idx + 1, 1) : new Date(2028, 0, 1));
           const c = calculateAgentLeave(agent, d);
           return `<td class="py-2.5 px-2 text-right font-mono ${c.availableBalance < 0 ? 'text-rose-400' : 'text-emerald-300'}">${formatNum(c.availableBalance)}</td>`;
@@ -2853,31 +3050,31 @@
       if (tbody) {
         const mine = leaveRequests.filter(r => String(r.empId) === String(activeUser.empId));
         tbody.innerHTML = mine.length === 0
-          ? `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No leave, swap, or shift preference requests submitted yet.</td></tr>`
+          ? `<tr><td colspan="5" class="py-10 text-center text-sm text-slate-400">No leave, swap, or shift preference requests submitted yet.</td></tr>`
           : mine.map(r => {
               const statusBadge = r.status === 'approved'
-                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Approved</span>`
+                ? `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap">Approved</span>`
                 : r.status === 'rejected'
-                  ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">Rejected</span>`
-                  : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">Pending Workforce</span>`;
+                  ? `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30 whitespace-nowrap">Rejected</span>`
+                  : `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 whitespace-nowrap">Pending Workforce</span>`;
 
               const detailText = r.category === 'swap'
-                ? `${escapeHtml(r.swapType)} (${escapeHtml(r.lob)}) with <strong>${escapeHtml(r.partnerName)}</strong> (${escapeHtml(r.myShiftDate)} ↔ ${escapeHtml(r.partnerShiftDate)})`
+                ? `${escapeHtml(r.swapType)} (${escapeHtml(r.lob)}) with <strong class="text-white">${escapeHtml(r.partnerName)}</strong> (${escapeHtml(r.myShiftDate)} ↔ ${escapeHtml(r.partnerShiftDate)})`
                 : r.category === 'shift_preference'
-                  ? `<strong>${escapeHtml(r.preferredShift)}</strong> • Off: <strong>${escapeHtml(r.preferredOffDays)}</strong> • From ${escapeHtml(r.effectiveFrom)}${r.notes ? ` — ${escapeHtml(r.notes)}` : ''}`
-                  : `${escapeHtml(r.startDate)} to ${escapeHtml(r.endDate)}${r.notes ? ` — ${escapeHtml(r.notes)}` : ''}`;
+                  ? `<strong class="text-white">${escapeHtml(r.preferredShift)}</strong> • Off: <strong class="text-white">${escapeHtml(r.preferredOffDays)}</strong> • From ${escapeHtml(r.effectiveFrom)}${r.notes ? ` — ${escapeHtml(r.notes)}` : ''}`
+                  : `<strong class="text-white">${escapeHtml(r.startDate)}</strong> to <strong class="text-white">${escapeHtml(r.endDate)}</strong>${r.notes ? ` — ${escapeHtml(r.notes)}` : ''}`;
 
               const attachmentBtn = r.attachmentDataUrl
-                ? ` <button type="button" onclick="openRequestAttachmentById('${escapeHtml(r.id)}')" class="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30"><i class="fa-solid fa-image"></i>View Screenshot</button>`
+                ? ` <button type="button" onclick="openRequestAttachmentById('${escapeHtml(r.id)}')" class="ml-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30 whitespace-nowrap"><i class="fa-solid fa-image"></i>View Screenshot</button>`
                 : '';
 
               return `
-                <tr>
-                  <td class="py-2.5 px-4 font-semibold text-white">${escapeHtml(r.requestType)}</td>
-                  <td class="py-2.5 px-3 text-xs text-slate-300">${detailText}${attachmentBtn}</td>
-                  <td class="py-2.5 px-3 text-center font-mono font-bold text-cyan-300">${r.category === 'leave' ? formatNum(r.days) : '—'}</td>
-                  <td class="py-2.5 px-3 text-xs text-slate-400">${escapeHtml(r.createdAtLabel || '')}</td>
-                  <td class="py-2.5 px-4 text-right">${statusBadge}</td>
+                <tr class="hover:bg-white/5 transition">
+                  <td class="font-bold text-white whitespace-nowrap">${escapeHtml(r.requestType)}</td>
+                  <td class="text-slate-200 min-w-[260px]">${detailText}${attachmentBtn}</td>
+                  <td class="text-center font-mono font-bold text-cyan-300 whitespace-nowrap">${r.category === 'leave' ? formatNum(r.days) : '—'}</td>
+                  <td class="text-slate-400 whitespace-nowrap">${escapeHtml(r.createdAtLabel || '')}</td>
+                  <td class="text-right whitespace-nowrap">${statusBadge}</td>
                 </tr>
               `;
             }).join('');
@@ -3129,7 +3326,7 @@
           dataUrl: compressedDataUrl
         };
         const lbl = document.getElementById(labelId);
-        if (lbl) lbl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>${escapeHtml(file.name)}`;
+        if (lbl) lbl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-2"></i>${escapeHtml(file.name)}`;
         const thumb = document.getElementById(`${inputId}-thumb`);
         const nameEl = document.getElementById(`${inputId}-name`);
         if (thumb) thumb.src = compressedDataUrl;
@@ -3147,8 +3344,8 @@
       const lbl = document.getElementById(labelId);
       if (lbl) {
         lbl.innerHTML = slotKey === 'pref'
-          ? '<i class="fa-solid fa-image text-purple-300 mr-1.5"></i>Upload university exam screenshot...'
-          : '<i class="fa-solid fa-image text-cyan-400 mr-1.5"></i>Upload exam screenshot or schedule image...';
+          ? '<i class="fa-solid fa-image text-purple-300 mr-2"></i>Upload university exam screenshot...'
+          : '<i class="fa-solid fa-image text-cyan-400 mr-2"></i>Upload exam screenshot or schedule image...';
       }
       document.getElementById(previewId)?.classList.add('hidden');
     }
@@ -3300,6 +3497,8 @@
       document.getElementById('agent-name').value = agent ? agent.name : '';
       document.getElementById('agent-supervisor').value = agent ? agent.supervisor : '';
       document.getElementById('agent-joining-date').value = agent ? agent.joiningDate : '2026-01-01';
+      document.getElementById('agent-rate').value = agent ? String(agent.rate || 1.25) : '1.25';
+      document.getElementById('agent-senior-from').value = agent && agent.seniorFrom ? agent.seniorFrom : '';
       document.getElementById('agent-used-days').value = agent ? agent.usedDays : 0;
       document.getElementById('agent-casual-days').value = agent ? agent.casualUsedDays : 0;
       document.getElementById('agent-modal')?.classList.remove('hidden');
@@ -3317,12 +3516,14 @@
       const lob = document.getElementById('agent-lob').value.trim();
       const supervisor = document.getElementById('agent-supervisor').value.trim();
       const joiningDate = document.getElementById('agent-joining-date').value;
+      const rate = Number(document.getElementById('agent-rate').value || 1.25);
+      const seniorFrom = document.getElementById('agent-senior-from').value || null;
       const usedDays = Number(document.getElementById('agent-used-days').value || 0);
       const casualUsedDays = Number(document.getElementById('agent-casual-days').value || 0);
 
       let agent = existingId ? agents.find(a => a.id === existingId) : null;
       if (agent) {
-        Object.assign(agent, { empId, name, lob, supervisor, joiningDate, usedDays, casualUsedDays });
+        Object.assign(agent, { empId, name, lob, supervisor, joiningDate, rate, seniorFrom, usedDays, casualUsedDays });
       } else {
         agent = {
           id: `emp_${empId}`,
@@ -3332,7 +3533,8 @@
           lob,
           supervisor,
           joiningDate,
-          rate: 1.25,
+          rate,
+          seniorFrom,
           role: 'agent',
           password: '',
           usedDays,
@@ -3348,6 +3550,154 @@
       closeAgentModal();
       renderDashboard();
       showToast(`Saved ${name} (#${empId}).`);
+    }
+
+    async function inlineUpdateAgentJoiningDate(agentId, newDate) {
+      if (!newDate) return;
+      const agent = agents.find(a => a.id === agentId);
+      if (!agent) return;
+      agent.joiningDate = newDate;
+      // Automatically calculate 1-year anniversary 1st-of-month upgrade for 1.25 agents if not 2.5
+      if (Number(agent.rate) === 1.25) {
+        const jd = parseLocalDate(newDate);
+        const upgradeMonth = jd.getDate() === 1 ? jd.getMonth() : jd.getMonth() + 1;
+        const upgDate = new Date(jd.getFullYear() + 1, upgradeMonth, 1);
+        const yyyy = upgDate.getFullYear();
+        const mm = String(upgDate.getMonth() + 1).padStart(2, '0');
+        const dd = String(upgDate.getDate()).padStart(2, '0');
+        agent.seniorFrom = `${yyyy}-${mm}-${dd}`;
+      }
+      await saveSingleAgentToCloud(agent);
+      renderDashboard();
+      refreshActiveViews();
+      showToast(`Updated ${agent.name}'s joining date to ${newDate}.`);
+    }
+
+    async function resetAllJoiningDatesToCanonical() {
+      for (const agent of agents) {
+        const canon = CANONICAL_BY_EMP_ID[String(agent.empId)];
+        if (!canon) continue;
+        agent.joiningDate = canon.joiningDate;
+        agent.rate = canon.rate;
+        agent.seniorFrom = canon.seniorFrom || null;
+        await saveSingleAgentToCloud(agent);
+      }
+      renderDashboard();
+      refreshActiveViews();
+      showToast('All joining dates & rates restored to master roster defaults.');
+    }
+
+    async function adjustAgentLeave(agentId, leaveCategory, delta) {
+      const agent = agents.find(a => a.id === agentId);
+      if (!agent) return;
+      const is2027 = currentDatePreset === 'cycle2027';
+
+      if (leaveCategory === 'annual') {
+        if (is2027) {
+          agent.usedDays2027 = Math.max(0, Number(agent.usedDays2027 || 0) + Number(delta));
+        } else {
+          const liveNov = Number(agent.monthlyAnnualTaken ?? agent.metrics?.an ?? 0);
+          const nextOctBase = Math.max(-liveNov, Number(agent.usedDays || 0) + Number(delta));
+          agent.usedDays = Math.max(0, nextOctBase);
+        }
+      } else if (leaveCategory === 'casual') {
+        if (is2027) {
+          agent.casualUsedDays2027 = Math.max(0, Number(agent.casualUsedDays2027 || 0) + Number(delta));
+        } else {
+          const liveNovCl = Number(agent.monthlyCasualTaken ?? agent.metrics?.cl ?? 0);
+          const nextOctCl = Math.max(-liveNovCl, Number(agent.casualUsedDays || 0) + Number(delta));
+          agent.casualUsedDays = Math.max(0, nextOctCl);
+        }
+      }
+
+      await saveSingleAgentToCloud(agent);
+      renderDashboard();
+      refreshActiveViews();
+    }
+
+    function openBulkDatesModal() {
+      const tbody = document.getElementById('bulk-dates-tbody');
+      if (tbody) {
+        const sorted = agents.slice().sort((a, b) => Number(a.empId) - Number(b.empId));
+        tbody.innerHTML = sorted.map(a => `
+          <tr data-emp-id="${escapeHtml(a.empId)}" class="hover:bg-white/5">
+            <td class="py-2 px-3 font-semibold text-white whitespace-nowrap"><span class="font-mono text-cyan-300 mr-1.5">#${escapeHtml(a.empId)}</span>${escapeHtml(a.name)}</td>
+            <td class="py-2 px-3 text-slate-400">${escapeHtml(a.lob)}</td>
+            <td class="py-2 px-3">
+              <input type="date" class="bulk-join-input px-2.5 py-1 text-xs font-mono glass-input" value="${escapeHtml(a.joiningDate)}" />
+            </td>
+            <td class="py-2 px-3">
+              <select class="bulk-rate-select px-2.5 py-1 text-xs font-mono glass-input">
+                <option value="1.25" ${Number(a.rate) === 1.25 ? 'selected' : ''}>1.25</option>
+                <option value="1.75" ${Number(a.rate) === 1.75 ? 'selected' : ''}>1.75</option>
+                <option value="2.5" ${Number(a.rate) === 2.5 ? 'selected' : ''}>2.50</option>
+              </select>
+            </td>
+            <td class="py-2 px-3">
+              <input type="date" class="bulk-senior-input px-2.5 py-1 text-xs font-mono glass-input" value="${escapeHtml(a.seniorFrom || '')}" />
+            </td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('bulk-dates-paste-box').value = '';
+      document.getElementById('bulk-dates-modal')?.classList.remove('hidden');
+    }
+
+    function closeBulkDatesModal() {
+      document.getElementById('bulk-dates-modal')?.classList.add('hidden');
+    }
+
+    function normalizePastedDate(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return null;
+    }
+
+    function applyPastedJoiningDates() {
+      const raw = document.getElementById('bulk-dates-paste-box')?.value || '';
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return;
+      let matched = 0;
+      for (const line of lines) {
+        const parts = line.split(/[\t,;]+/).map(p => p.trim());
+        const id = (parts[0] || '').replace(/^#/, '');
+        const row = document.querySelector(`#bulk-dates-tbody tr[data-emp-id="${CSS.escape(id)}"]`);
+        if (!row) continue;
+        const parsedDate = normalizePastedDate(parts[1]);
+        if (parsedDate) row.querySelector('.bulk-join-input').value = parsedDate;
+        if (parts[2] && !isNaN(Number(parts[2]))) {
+          row.querySelector('.bulk-rate-select').value = String(Number(parts[2]));
+        }
+        matched++;
+      }
+      showToast(`Matched ${matched} row(s) in table. Click "Save All Dates & Rates" to apply.`);
+    }
+
+    async function saveBulkDatesChanges() {
+      const rows = document.querySelectorAll('#bulk-dates-tbody tr[data-emp-id]');
+      for (const row of rows) {
+        const empId = row.getAttribute('data-emp-id');
+        const agent = agents.find(a => String(a.empId) === String(empId));
+        if (!agent) continue;
+        const newJoin = row.querySelector('.bulk-join-input')?.value;
+        const newRate = Number(row.querySelector('.bulk-rate-select')?.value || 1.25);
+        const newSenior = row.querySelector('.bulk-senior-input')?.value || null;
+        if (newJoin) agent.joiningDate = newJoin;
+        agent.rate = newRate;
+        agent.seniorFrom = newSenior;
+        await saveSingleAgentToCloud(agent);
+      }
+      closeBulkDatesModal();
+      renderDashboard();
+      showToast('All joining dates & accrual rates updated!');
     }
 
     function downloadConsumedTemplateCSV() {
@@ -3424,6 +3774,8 @@
       setEmployeeCycle2027Month,
       setCycle2027Month,
       renderDashboard,
+      inlineUpdateAgentJoiningDate,
+      resetAllJoiningDatesToCanonical,
       adjustAgentLeave,
       renderAgentMetricsTable,
       setAnalyticsYear,
@@ -3439,6 +3791,10 @@
       openAgentModal,
       closeAgentModal,
       saveAgent,
+      openBulkDatesModal,
+      closeBulkDatesModal,
+      applyPastedJoiningDates,
+      saveBulkDatesChanges,
       openSheetsModal,
       closeSheetsModal,
       downloadConsumedTemplateCSV,
