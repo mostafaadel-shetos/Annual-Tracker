@@ -480,10 +480,6 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openScheduleModal()"
-                  class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10">
-                  <i class="fa-solid fa-calendar-week mr-1.5 text-cyan-400"></i>Accrual Rules
-                </button>
                 <button type="button" onclick="openBulkDatesModal()"
                   class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
                   <i class="fa-solid fa-calendar-check mr-1.5 text-cyan-300"></i>Bulk Edit Dates &amp; Rates
@@ -644,11 +640,19 @@
           </section>
         </div>
 
-        <!-- SUB-TAB E: ACCESS ROLES & PASSWORDS -->
+        <!-- SUB-TAB E: ACCESS ROLES & PASSWORDS (WITH DELETE USER) -->
         <div id="admin-subtab-users" class="hidden space-y-5 animate-view-in">
-          <section class="glass-panel p-5">
-            <h2 class="text-base sm:text-lg font-bold text-white">User Roles &amp; Password Management</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Assign Admin/Workforce access or reset any agent's password back to first-time setup.</p>
+          <section class="glass-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">User Roles &amp; Password Management</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Assign Admin/Workforce access, reset any agent's password back to first-time setup, or delete users from the roster.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openAgentModal()"
+                class="btn-primary-gradient px-3.5 py-1.5 text-xs font-semibold rounded-xl">
+                <i class="fa-solid fa-user-plus mr-1.5"></i>Add User
+              </button>
+            </div>
           </section>
 
           <section class="glass-panel overflow-hidden">
@@ -660,7 +664,7 @@
                     <th class="py-3 px-3">Email</th>
                     <th class="py-3 px-3">Role</th>
                     <th class="py-3 px-3">Password Status</th>
-                    <th class="py-3 px-4 text-right">Reset</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="users-access-tbody" class="divide-y divide-white/10"></tbody>
@@ -783,9 +787,9 @@
         <div id="emp-date-preset-bar" class="hidden glass-panel p-3.5 w-full flex flex-wrap items-center gap-2.5">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Accrual Milestone:</span>
           <button type="button" id="emp-preset-today-btn" onclick="setEmployeeDatePreset('today')"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white">Today (29 Nov 2026)</button>
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white">Today</button>
           <button type="button" id="emp-preset-next1st-btn" onclick="setEmployeeDatePreset('next1st')"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">1st of Next Month (01 Dec 2026)</button>
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">1st of Next Month</button>
           <button type="button" id="emp-preset-yearend-btn" onclick="setEmployeeDatePreset('yearend')"
             class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">2026 EOY (31 Dec 2026)</button>
           <button type="button" id="emp-preset-cycle2027-btn" onclick="setEmployeeDatePreset('cycle2027')"
@@ -980,31 +984,30 @@
           </div>
         </section>
 
+        <!-- Month-by-Month Schedule Table -->
         <section class="glass-panel overflow-hidden">
-          <div class="px-6 py-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-lg font-extrabold text-white">My Submitted Requests &amp; Swaps</h3>
-              <p class="text-sm text-slate-300">Live status updates and Workforce review history</p>
-            </div>
+          <div class="px-6 py-5 border-b border-white/10">
+            <h3 class="text-lg font-extrabold text-white">Accrual Milestone Schedule</h3>
+            <p class="text-sm text-slate-300">Monthly accrual additions and net balance progression</p>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="border-b border-white/10 font-bold uppercase tracking-wider text-slate-300 bg-white/5">
-                  <th class="py-3.5 px-5">Type</th>
-                  <th class="py-3.5 px-4">Dates / Swap Details</th>
-                  <th class="py-3.5 px-4 text-center">Days</th>
-                  <th class="py-3.5 px-4">Submitted</th>
-                  <th class="py-3.5 px-5 text-right">Status</th>
+                  <th class="py-3.5 px-5">Milestone Date</th>
+                  <th class="py-3.5 px-4 text-center">Added</th>
+                  <th class="py-3.5 px-4 text-right">Cumulative Accrued</th>
+                  <th class="py-3.5 px-4 text-right">Taken</th>
+                  <th class="py-3.5 px-5 text-right">Net Balance</th>
                 </tr>
               </thead>
-              <tbody id="emp-requests-history-tbody" class="divide-y divide-white/10"></tbody>
+              <tbody id="emp-schedule-tbody" class="divide-y divide-white/10"></tbody>
             </table>
           </div>
         </section>
       </div>
 
-      <!-- AGENT SUB-TAB 3: REQUESTS & SWAPS (RESTORED) -->
+      <!-- AGENT SUB-TAB 3: REQUESTS & SWAPS -->
       <div id="emp-subtab-requests" class="hidden space-y-6 animate-view-in">
         <!-- Top Forms Grid: Annual Leave + Same-LOB Shift/Off Swap -->
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
@@ -1516,6 +1519,37 @@
     </div>
   </div>
 
+  <!-- MODAL 6: DELETE USER CONFIRMATION MODAL (CUSTOM UI INSTEAD OF BROWSER CONFIRM) -->
+  <div id="delete-user-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeDeleteUserModal()">
+    <div class="glass-modal w-full max-w-md p-6 space-y-4 border border-rose-400/30">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-300 shrink-0 mt-0.5">
+          <i class="fa-solid fa-trash-can text-base"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-base font-extrabold text-white">Delete User Account</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+            Are you sure you want to permanently remove <strong id="delete-user-target-label" class="text-white">this user</strong> (<span id="delete-user-target-email" class="font-mono text-cyan-300"></span>) from the roster and access list?
+          </p>
+          <p class="text-[11px] text-rose-300/90 mt-2">
+            This action removes their login access, metrics view, and leave roster entry across sessions.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
+        <button type="button" onclick="closeDeleteUserModal()"
+          class="px-4 py-2 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
+          Cancel
+        </button>
+        <button type="button" id="confirm-delete-user-btn" onclick="confirmDeleteUserFromRoster()"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25 transition inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Permanently Delete User</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST MESSAGE BOX -->
   <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900/95 border border-cyan-400/40 text-xs font-semibold text-white shadow-2xl backdrop-blur-xl"></div>
 
@@ -1526,6 +1560,7 @@
 
     const DEFAULT_MASTER_SHEET_URL = "https://docs.google.com/spreadsheets/d/1OuGy00FQkf0vcpbXgoPP2u72tvOdN4BNMs6xFO7OgTk/edit?usp=sharing";
     const LOCAL_AGENTS_STORAGE_KEY = 'tempo_agents_roster_v5';
+    const LOCAL_DELETED_AGENTS_KEY = 'tempo_deleted_agents_v1';
     const LOCAL_SHEET_CFG_KEY = 'tempo_sheet_cfg_v4';
     const LOCAL_REQUESTS_STORAGE_KEY = 'tempo_leave_requests_v1';
     const WORKFORCE_DEFAULT_EMAILS = ['mostafa.adel@tempo.fit', 'halim@tempo.fit'];
@@ -1534,6 +1569,7 @@
     let db = null;
     let auth = null;
     let cloudUser = null;
+    let pendingDeleteUserId = null;
 
     // Early global proxies so inline HTML handlers always resolve cleanly
     window.switchAdminWorkspaceTab = (...args) => switchAdminWorkspaceTab(...args);
@@ -1590,6 +1626,31 @@
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    function getDeletedAgentIds() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(LOCAL_DELETED_AGENTS_KEY) || '[]'));
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function markAgentAsDeleted(empId) {
+      const deleted = getDeletedAgentIds();
+      deleted.add(String(empId));
+      try {
+        localStorage.setItem(LOCAL_DELETED_AGENTS_KEY, JSON.stringify([...deleted]));
+      } catch (_) {}
+    }
+
+    function unmarkAgentAsDeleted(empId) {
+      const deleted = getDeletedAgentIds();
+      if (deleted.delete(String(empId))) {
+        try {
+          localStorage.setItem(LOCAL_DELETED_AGENTS_KEY, JSON.stringify([...deleted]));
+        } catch (_) {}
+      }
     }
 
     function buildDefaultMetrics(overrides = {}) {
@@ -1733,16 +1794,12 @@
       const today = getLiveToday();
       if (p === 'today') return today;
       if (p === 'next1st') return new Date(today.getFullYear(), today.getMonth() + 1, 1);
-      if (p === 'yearend') return new Date(2026, 11, 31); // 2026 EOY (31 Dec 2026) adds the final Dec payout
+      if (p === 'yearend') return new Date(2026, 11, 31);
       if (p === 'cycle2027') return parseLocalDate(month2027Override || selectedCycle2027Month);
       return today;
     }
 
     function getFirstAccrualPayoutDate(joinDate) {
-      // First accrual payout occurs on the 1st of the month following the joining date
-      // (unless joined on the 1st of the month, where that 1st is the initial cycle date)
-      // Agents hired after the 15th of the month (e.g., 28 Sep 2026) begin on the 1st of the
-      // second following month (01 Nov 2026 -> 3 payouts in 2026 = 3.75 days by 2026 EOY).
       if (joinDate.getDate() === 1) {
         return new Date(joinDate.getFullYear(), joinDate.getMonth(), 1);
       }
@@ -1763,19 +1820,14 @@
     function calculate2026Only(agent, refDate) {
       const joinDate = parseLocalDate(agent.joiningDate);
       const firstPayout = getFirstAccrualPayoutDate(joinDate);
-      // 2026 cycle runs through 31-Dec-2026 (12 monthly payouts for full-year staff):
-      // - 01-Feb through 01-Nov = 10 payouts (17.50 on Today 29 Nov 2026),
-      //   01-Dec = 11th payout (19.25 on 1st of Next Month), and 31-Dec = 12th payout (21.00 at 2026 EOY).
-      // - Agents joining 28-Sep-2026 start on the 01-Nov cycle progression, yielding 3 monthly payouts
-      //   of 1.25 (01-Nov, 01-Dec, and 31-Dec) = 3.75 days by 2026 EOY.
       const cycleEnd2026 = new Date(2026, 11, 31);
       const effectiveEnd = refDate > cycleEnd2026 ? cycleEnd2026 : refDate;
       let accrued = 0;
       const schedule = [];
 
       const milestones2026 = [];
-      for (let m = 1; m <= 11; m++) milestones2026.push(new Date(2026, m, 1)); // 01-Feb to 01-Dec (11 payouts)
-      milestones2026.push(new Date(2026, 11, 31)); // 31-Dec-2026 (12th final 2026 payout)
+      for (let m = 1; m <= 11; m++) milestones2026.push(new Date(2026, m, 1));
+      milestones2026.push(new Date(2026, 11, 31));
 
       for (const mDate of milestones2026) {
         if (mDate < firstPayout || mDate > effectiveEnd) continue;
@@ -1788,7 +1840,6 @@
         });
       }
 
-      // Cumulative 2026 taken: Historical taken through Oct (usedDays / casualUsedDays) + Live Nov Google Sheet AN & CL
       const octBaselineAnnual = Number(agent.usedDays || 0);
       const octBaselineCasual = Number(agent.casualUsedDays || 0);
       const liveNovAnnual = Number(agent.monthlyAnnualTaken ?? agent.metrics?.an ?? 0);
@@ -1824,14 +1875,12 @@
         return calculate2026Only(agent, refDate);
       }
 
-      // 2027 New Year Cycle + Automatic Negative Balance Carryover from 2026
       const carryoverDeficit = get2026NegativeCarryover(agent);
       const joinDate = parseLocalDate(agent.joiningDate);
       const firstPayout = getFirstAccrualPayoutDate(joinDate);
       let accrued2027 = 0;
       const schedule = [];
 
-      // 2027 accruals run on 1st of Feb 2027 through 1st of Jan 2028 (or up to refDate)
       const milestones2027 = [];
       for (let m = 1; m <= 11; m++) milestones2027.push(new Date(2027, m, 1));
       milestones2027.push(new Date(2028, 0, 1));
@@ -1880,12 +1929,16 @@
     }
 
     function loadAgentsFromLocalFallback() {
+      const deletedIds = getDeletedAgentIds();
+      agents = getDefaultAgents().filter(a => !deletedIds.has(String(a.empId)));
       try {
         const saved = localStorage.getItem(LOCAL_AGENTS_STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            agents = parsed.map(mergeWithCanonicalAgent);
+            agents = parsed
+              .map(mergeWithCanonicalAgent)
+              .filter(a => !deletedIds.has(String(a.empId)));
           }
         }
         const savedCfg = localStorage.getItem(LOCAL_SHEET_CFG_KEY);
@@ -1911,7 +1964,6 @@
       const resolvedSeniorFrom = canon.seniorFrom || null;
       const mergedMetrics = buildDefaultMetrics({ ...(canon.metrics || {}), ...(raw.metrics || {}) });
 
-      // Preserve the exact October baseline taken days when cached storage previously had 0
       const rawOctAnnual = Number(raw.usedDays ?? 0);
       const safeOctAnnual = (rawOctAnnual === 0 && Number(canon.usedDays || 0) > 0)
         ? Number(canon.usedDays)
@@ -1993,11 +2045,18 @@
         onSnapshot(
           agentsCol,
           (snap) => {
+            const deletedIds = getDeletedAgentIds();
             if (!snap.empty) {
-              const byId = new Map(getDefaultAgents().map(a => [String(a.empId), a]));
+              const byId = new Map(
+                getDefaultAgents()
+                  .filter(a => !deletedIds.has(String(a.empId)))
+                  .map(a => [String(a.empId), a])
+              );
               snap.forEach(d => {
                 const merged = mergeWithCanonicalAgent(d.data());
-                if (merged.empId) byId.set(String(merged.empId), merged);
+                if (merged.empId && !deletedIds.has(String(merged.empId))) {
+                  byId.set(String(merged.empId), merged);
+                }
               });
               agents = Array.from(byId.values());
               saveAgentsToLocal();
@@ -2389,7 +2448,6 @@
         return false;
       }
 
-      // First-time agent login: open the dedicated 1st-login password setup screen
       if (!user.password) {
         openFirstTimePasswordSetup(user, pass);
         return false;
@@ -2478,8 +2536,10 @@
         .sort((a, b) => Number(a.empId) - Number(b.empId))
         .map(a => `<option value="${escapeHtml(a.id)}">#${escapeHtml(a.empId)} — ${escapeHtml(a.name)}</option>`)
         .join('');
-      if (!adminPreviewAgentId && agents.length > 0) adminPreviewAgentId = agents[0].id;
-      sel.value = adminPreviewAgentId;
+      if (!agents.some(a => a.id === adminPreviewAgentId)) {
+        adminPreviewAgentId = agents.length > 0 ? agents[0].id : null;
+      }
+      if (adminPreviewAgentId) sel.value = adminPreviewAgentId;
     }
 
     function toggleAdminAgentView() {
@@ -2597,6 +2657,7 @@
         renderDashboard();
         renderAgentMetricsTable();
         renderWorkforceRequestsQueue();
+        renderManageUsersTable();
       } else {
         const target = (isAdminInAgentView && adminPreviewAgentId)
           ? (agents.find(a => a.id === adminPreviewAgentId) || currentSessionUser)
@@ -2679,10 +2740,12 @@
       const lobFilter = document.getElementById('roster-lob-filter')?.value || 'ALL';
 
       const lobSelect = document.getElementById('roster-lob-filter');
-      if (lobSelect && lobSelect.options.length <= 1) {
+      if (lobSelect) {
+        const currentVal = lobSelect.value || 'ALL';
         const lobs = [...new Set(agents.map(a => a.lob).filter(Boolean))].sort();
         lobSelect.innerHTML = '<option value="ALL">All LOBs / Departments</option>' +
           lobs.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+        lobSelect.value = lobs.includes(currentVal) ? currentVal : 'ALL';
       }
 
       const filtered = agents.filter(a => {
@@ -2768,6 +2831,7 @@
       document.getElementById('kpi-total-remaining').textContent = formatNum(totRemaining);
       document.getElementById('kpi-ref-date-label').textContent = `As of ${formatDateBadge(refDate)}`;
     }
+
     function isMxOrWinsLob(lob) {
       const norm = String(lob || '').trim().toLowerCase();
       return norm === 'mx' || norm === 'wins';
@@ -2932,7 +2996,6 @@
       const countPill = document.getElementById('leader-team-count-pill');
       if (countPill) countPill.textContent = `${team.length} Agent${team.length === 1 ? '' : 's'}`;
 
-      // Enrich team members with parsed numeric metrics
       const enriched = team.map(member => {
         const m = buildDefaultMetrics(member.metrics || {});
         const calc = calculateAgentLeave(member, refDate);
@@ -2952,7 +3015,6 @@
         };
       });
 
-      // Team-Wide KPI Summary Strip
       const avgAttEl = document.getElementById('leader-avg-attendance');
       const avgAdhEl = document.getElementById('leader-avg-adherence');
       const avgUtilCard = document.getElementById('leader-avg-util-card');
@@ -2981,7 +3043,6 @@
         if (absLateEl) absLateEl.textContent = '0d / 0m';
       }
 
-      // Render Lowest 3 Cards Across Each Metric
       const lowestGrid = document.getElementById('leader-lowest3-grid');
       if (lowestGrid) {
         const lowestAttendance = enriched
@@ -3169,25 +3230,44 @@
       }).join('');
     }
 
+    // =========================================================================
+    // ACCESS ROLES, PASSWORD RESET & DELETE USER MANAGEMENT
+    // =========================================================================
     function renderManageUsersTable() {
       const tbody = document.getElementById('users-access-tbody');
       if (!tbody) return;
-      tbody.innerHTML = agents.map(a => `
-        <tr class="hover:bg-white/5">
-          <td class="py-3 px-4 font-semibold text-white">#${escapeHtml(a.empId)} ${escapeHtml(a.name)}</td>
-          <td class="py-3 px-3 font-mono text-xs text-slate-300">${escapeHtml(a.email)}</td>
-          <td class="py-3 px-3">
-            <select onchange="updateUserAccessRole('${a.id}', this.value)" class="px-2.5 py-1 text-xs glass-input">
-              <option value="agent" ${a.role !== 'admin' ? 'selected' : ''}>Agent / Leader</option>
-              <option value="admin" ${a.role === 'admin' ? 'selected' : ''}>Admin / Workforce</option>
-            </select>
-          </td>
-          <td class="py-3 px-3 text-xs">${a.password ? '<span class="text-emerald-400">Active Password</span>' : '<span class="text-amber-300">First-Time Setup Pending</span>'}</td>
-          <td class="py-3 px-4 text-right">
-            <button type="button" onclick="resetUserPasswordToFirstLogin('${a.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">Reset Password</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = agents.map(a => {
+        const isSelf = currentSessionUser && String(currentSessionUser.id) === String(a.id);
+        return `
+          <tr class="hover:bg-white/5 transition">
+            <td class="py-3 px-4 font-semibold text-white">
+              <span class="font-mono text-cyan-300 mr-1.5">#${escapeHtml(a.empId)}</span>${escapeHtml(a.name)}
+              ${isSelf ? '<span class="ml-2 px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">You</span>' : ''}
+            </td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-300">${escapeHtml(a.email)}</td>
+            <td class="py-3 px-3">
+              <select onchange="updateUserAccessRole('${escapeHtml(a.id)}', this.value)" class="px-2.5 py-1 text-xs glass-input">
+                <option value="agent" ${a.role !== 'admin' ? 'selected' : ''}>Agent / Leader</option>
+                <option value="admin" ${a.role === 'admin' ? 'selected' : ''}>Admin / Workforce</option>
+              </select>
+            </td>
+            <td class="py-3 px-3 text-xs">${a.password ? '<span class="text-emerald-400">Active Password</span>' : '<span class="text-amber-300">First-Time Setup Pending</span>'}</td>
+            <td class="py-3 px-4 text-right">
+              <div class="inline-flex items-center justify-end gap-2">
+                <button type="button" onclick="resetUserPasswordToFirstLogin('${escapeHtml(a.id)}')"
+                  class="px-2.5 py-1 text-xs rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">
+                  Reset Password
+                </button>
+                <button type="button" onclick="openDeleteUserModal('${escapeHtml(a.id)}')"
+                  ${isSelf ? 'disabled title="Cannot delete active session user"' : 'title="Delete User"'}
+                  class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  <i class="fa-solid fa-trash-can mr-1"></i>Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function updateUserAccessRole(id, role) {
@@ -3205,6 +3285,56 @@
       await saveSingleAgentToCloud(a);
       renderManageUsersTable();
       showToast(`Password reset for ${a.name}.`);
+    }
+
+    function openDeleteUserModal(id) {
+      const target = agents.find(x => x.id === id);
+      if (!target) return;
+
+      if (currentSessionUser && String(currentSessionUser.id) === String(target.id)) {
+        showToast('You cannot delete the account you are currently signed in with.', true);
+        return;
+      }
+
+      pendingDeleteUserId = id;
+      document.getElementById('delete-user-target-label').textContent = `#${target.empId} ${target.name}`;
+      document.getElementById('delete-user-target-email').textContent = target.email;
+      document.getElementById('delete-user-modal')?.classList.remove('hidden');
+    }
+
+    function closeDeleteUserModal() {
+      pendingDeleteUserId = null;
+      document.getElementById('delete-user-modal')?.classList.add('hidden');
+    }
+
+    async function confirmDeleteUserFromRoster() {
+      if (!pendingDeleteUserId) return;
+      const id = pendingDeleteUserId;
+      const target = agents.find(x => x.id === id);
+      closeDeleteUserModal();
+      if (!target) return;
+
+      if (currentSessionUser && String(currentSessionUser.id) === String(target.id)) {
+        showToast('You cannot delete the account you are currently signed in with.', true);
+        return;
+      }
+
+      markAgentAsDeleted(target.empId);
+      agents = agents.filter(x => x.id !== id);
+      saveAgentsToLocal();
+
+      if (db && cloudUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'agents', String(target.id));
+          await deleteDoc(ref);
+        } catch (_) {}
+      }
+
+      populateAdminPreviewDropdown();
+      renderManageUsersTable();
+      renderDashboard();
+      renderAgentMetricsTable();
+      showToast(`Deleted user ${target.name} (#${target.empId}).`);
     }
 
     // =========================================================================
@@ -3696,14 +3826,6 @@
       document.getElementById('sheets-modal')?.classList.add('hidden');
     }
 
-    function openScheduleModal() {
-      document.getElementById('schedule-modal')?.classList.remove('hidden');
-    }
-
-    function closeScheduleModal() {
-      document.getElementById('schedule-modal')?.classList.add('hidden');
-    }
-
     function openChangeOwnPasswordModal() {
       document.getElementById('own-new-password').value = '';
       document.getElementById('own-confirm-password').value = '';
@@ -3762,6 +3884,8 @@
       const usedDays = Number(document.getElementById('agent-used-days').value || 0);
       const casualUsedDays = Number(document.getElementById('agent-casual-days').value || 0);
 
+      unmarkAgentAsDeleted(empId);
+
       let agent = existingId ? agents.find(a => a.id === existingId) : null;
       if (agent) {
         Object.assign(agent, { empId, name, lob, supervisor, joiningDate, rate, seniorFrom, usedDays, casualUsedDays });
@@ -3788,8 +3912,10 @@
       }
 
       await saveSingleAgentToCloud(agent);
+      populateAdminPreviewDropdown();
       closeAgentModal();
       renderDashboard();
+      renderManageUsersTable();
       showToast(`Saved ${name} (#${empId}).`);
     }
 
@@ -3798,7 +3924,6 @@
       const agent = agents.find(a => a.id === agentId);
       if (!agent) return;
       agent.joiningDate = newDate;
-      // Automatically calculate 1-year anniversary 1st-of-month upgrade for 1.25 agents if not 2.5
       if (Number(agent.rate) === 1.25) {
         const jd = parseLocalDate(newDate);
         const upgradeMonth = jd.getDate() === 1 ? jd.getMonth() : jd.getMonth() + 1;
@@ -4024,11 +4149,12 @@
       renderManageUsersTable,
       updateUserAccessRole,
       resetUserPasswordToFirstLogin,
+      openDeleteUserModal,
+      closeDeleteUserModal,
+      confirmDeleteUserFromRoster,
       openChangeOwnPasswordModal,
       closeChangeOwnPasswordModal,
       handleAgentSelfPasswordChange,
-      openScheduleModal,
-      closeScheduleModal,
       openAgentModal,
       closeAgentModal,
       saveAgent,
