@@ -419,6 +419,12 @@
             <span>Sync Google Sheet Now</span>
           </button>
           <p id="admin-last-synced-label" class="text-[11px] text-slate-400 text-center font-mono">Instant sync: every 5s</p>
+          <button type="button" onclick="openSaveMonthlyLeavesModal()"
+            class="w-full py-2 px-3 text-xs font-semibold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 inline-flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Save Monthly Leaves</span>
+          </button>
+          <p id="admin-last-banked-label" class="text-[10px] text-emerald-300/80 text-center font-mono hidden"></p>
         </div>
       </aside>
 
@@ -477,6 +483,12 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openSaveMonthlyLeavesModal()"
+                  class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 inline-flex items-center gap-1.5 shadow-sm transition"
+                  title="Bank current month's Google Sheet AN & CL leaves into permanent history before resetting sheet for a new month">
+                  <i class="fa-solid fa-floppy-disk text-emerald-300"></i>
+                  <span>Save Monthly Leaves &amp; Start New Month</span>
+                </button>
                 <button type="button" onclick="openBulkDatesModal()"
                   class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
                   <i class="fa-solid fa-calendar-check mr-1.5 text-cyan-300"></i>Bulk Edit Dates &amp; Rates
@@ -1383,9 +1395,9 @@
             <i class="fa-solid fa-upload mr-1.5"></i>Upload CSV
             <input type="file" accept=".csv,text/csv" onchange="handleCSVFileUpload(event)" class="hidden" />
           </label>
-          <button type="button" onclick="startNewMonthRollover()"
-            class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30 ml-auto">
-            <i class="fa-solid fa-forward-step mr-1.5"></i>1st-of-Month Rollover
+          <button type="button" onclick="closeSheetsModal(); openSaveMonthlyLeavesModal();"
+            class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 ml-auto">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i>Save Monthly Leaves &amp; Start New Month
           </button>
         </div>
       </div>
@@ -1433,7 +1445,7 @@
             <select id="agent-rate" class="w-full px-3 py-2 text-xs font-mono glass-input">
               <option value="1.25">1.25 / mo</option>
               <option value="1.75">1.75 / mo</option>
-              <option value="2.5">2.50 / mo</option>
+              <option value="2.5">2.50 / mo (Sabban Only)</option>
             </select>
           </div>
           <div>
@@ -1547,20 +1559,17 @@
     </div>
   </div>
 
-  <!-- MODAL 6: DELETE USER CONFIRMATION MODAL (CUSTOM UI INSTEAD OF BROWSER CONFIRM) -->
+  <!-- MODAL 6: DELETE USER CONFIRMATION -->
   <div id="delete-user-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeDeleteUserModal()">
     <div class="glass-modal w-full max-w-md p-6 space-y-4 border border-rose-400/30">
       <div class="flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-300 shrink-0 mt-0.5">
-          <i class="fa-solid fa-trash-can text-base"></i>
+        <div class="w-11 h-11 rounded-xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-300 shrink-0 mt-0.5">
+          <i class="fa-solid fa-user-xmark text-lg"></i>
         </div>
         <div class="min-w-0 flex-1">
-          <h3 class="text-base font-extrabold text-white">Delete User Account</h3>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Delete User Account</h3>
           <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-            Are you sure you want to permanently remove <strong id="delete-user-target-label" class="text-white">this user</strong> (<span id="delete-user-target-email" class="font-mono text-cyan-300"></span>) from the roster and access list?
-          </p>
-          <p class="text-[11px] text-rose-300/90 mt-2">
-            This action removes their login access, metrics view, and leave roster entry across sessions.
+            Are you sure you want to permanently remove <strong id="delete-user-target-label" class="text-white">#000 User</strong> (<span id="delete-user-target-email" class="font-mono text-cyan-300"></span>) from the roster?
           </p>
         </div>
       </div>
@@ -1569,10 +1578,56 @@
           class="px-4 py-2 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
           Cancel
         </button>
-        <button type="button" id="confirm-delete-user-btn" onclick="confirmDeleteUserFromRoster()"
+        <button type="button" onclick="confirmDeleteUserFromRoster()"
           class="px-4 py-2 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25 transition inline-flex items-center gap-1.5">
           <i class="fa-solid fa-trash-can"></i>
-          <span>Permanently Delete User</span>
+          <span>Delete User</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: SAVE MONTHLY LEAVES & START NEW MONTH CONFIRMATION -->
+  <div id="save-monthly-leaves-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeSaveMonthlyLeavesModal()">
+    <div class="glass-modal w-full max-w-lg p-6 space-y-4 border border-emerald-400/30">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-emerald-300 shrink-0 mt-0.5">
+          <i class="fa-solid fa-floppy-disk text-lg"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Save Monthly Leaves &amp; Start New Month</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+            Because your Google Sheet tracks <strong class="text-white">current monthly data only</strong>, saving locks this month's taken <strong class="text-cyan-300">Annual (AN)</strong> and <strong class="text-amber-300">Casual (CL)</strong> leaves into each agent's permanent historical balance before resetting the monthly sheet counters to <span class="font-mono text-white">0</span>.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-center">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Agents w/ Leaves</span>
+          <strong id="bank-summary-agents" class="text-lg font-extrabold font-mono text-white mt-0.5 block">0</strong>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sheet Annual (AN)</span>
+          <strong id="bank-summary-an" class="text-lg font-extrabold font-mono text-cyan-300 mt-0.5 block">0</strong>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sheet Casual (CL)</span>
+          <strong id="bank-summary-cl" class="text-lg font-extrabold font-mono text-amber-300 mt-0.5 block">0</strong>
+        </div>
+      </div>
+
+      <div id="bank-summary-preview-list" class="max-h-40 overflow-y-auto rounded-xl bg-slate-950/60 border border-white/10 p-3 space-y-1.5 text-xs"></div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
+        <button type="button" onclick="closeSaveMonthlyLeavesModal()"
+          class="px-4 py-2 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmSaveMonthlyLeavesAndRollover()"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-check"></i>
+          <span>Confirm Save &amp; Start New Month</span>
         </button>
       </div>
     </div>
@@ -1814,6 +1869,7 @@
       sheetUrl: DEFAULT_MASTER_SHEET_URL,
       lastSyncedAt: '',
       lastSyncedBy: '',
+      lastBankedAt: '',
       activeMonthLabel: 'December 2026',
       autoSyncEnabled: true
     };
@@ -1985,7 +2041,7 @@
       const empId = String(raw.empId || '').trim();
       const canon = CANONICAL_BY_EMP_ID[empId];
       if (!canon) {
-        const sanitizedRate = empId === '234' ? Number(raw.rate || 2.5) : (Number(raw.rate) === 2.5 ? 1.75 : Number(raw.rate || 1.25));
+        const sanitizedRate = empId === '234' ? 2.5 : (Number(raw.rate) === 2.5 ? 1.75 : Number(raw.rate || 1.25));
         return { ...raw, rate: sanitizedRate };
       }
       const existingInMemory = agents.find(a => String(a.empId) === empId);
@@ -1996,11 +2052,11 @@
       const resolvedSeniorFrom = canon.seniorFrom || null;
       const mergedMetrics = buildDefaultMetrics({ ...(canon.metrics || {}), ...(raw.metrics || {}) });
 
+      // Preserve any higher banked cumulative taken days so monthly banking is never overwritten by canonical defaults
       const rawOctAnnual = Number(raw.usedDays ?? 0);
-      const safeOctAnnual = (rawOctAnnual === 0 && Number(canon.usedDays || 0) > 0)
-        ? Number(canon.usedDays)
-        : rawOctAnnual;
-      const safeOctCasual = Number(raw.casualUsedDays ?? canon.casualUsedDays ?? 0);
+      const safeOctAnnual = Math.max(rawOctAnnual, Number(canon.usedDays || 0));
+      const rawOctCasual = Number(raw.casualUsedDays ?? 0);
+      const safeOctCasual = Math.max(rawOctCasual, Number(canon.casualUsedDays || 0));
 
       return {
         ...canon,
@@ -2017,6 +2073,8 @@
         password: resolvedPassword,
         usedDays: safeOctAnnual,
         casualUsedDays: safeOctCasual,
+        usedDays2027: Number(raw.usedDays2027 ?? 0),
+        casualUsedDays2027: Number(raw.casualUsedDays2027 ?? 0),
         monthlyAnnualTaken: Number(raw.monthlyAnnualTaken ?? mergedMetrics.an ?? canon.monthlyAnnualTaken ?? 0),
         monthlyCasualTaken: Number(raw.monthlyCasualTaken ?? mergedMetrics.cl ?? canon.monthlyCasualTaken ?? 0),
         metrics: mergedMetrics
@@ -2353,13 +2411,22 @@
       const adminLbl = document.getElementById('admin-last-synced-label');
       const empLbl = document.getElementById('emp-last-synced-label');
       const pillText = document.getElementById('cloud-sync-text');
+      const bankedLbl = document.getElementById('admin-last-banked-label');
       if (adminLbl) adminLbl.textContent = ts;
       if (empLbl) empLbl.textContent = ts;
       if (pillText && sheetSyncConfig.lastSyncedAt) pillText.textContent = ts;
+      if (bankedLbl) {
+        if (sheetSyncConfig.lastBankedAt) {
+          bankedLbl.textContent = `Saved: ${sheetSyncConfig.lastBankedAt}`;
+          bankedLbl.classList.remove('hidden');
+        } else {
+          bankedLbl.classList.add('hidden');
+        }
+      }
     }
 
     // =========================================================================
-    // AUTHENTICATION & ROLE ROUTING
+    // AUTHENTICATION, ROLE ROUTING & TEAM LEADER MATCHING
     // =========================================================================
     function findAgentByLoginInput(rawInput) {
       const q = String(rawInput || '').trim().toLowerCase().replace(/^#/, '');
@@ -2514,82 +2581,63 @@
       return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
-    function doesSupervisorMatchLeader(supervisorName, leaderUser) {
-      if (!supervisorName || !leaderUser) return false;
-      const supNorm = normalizeLeaderKey(supervisorName);
-      const leaderNorm = normalizeLeaderKey(leaderUser.name);
-      if (!supNorm || !leaderNorm) return false;
-      if (supNorm === leaderNorm) return true;
-      // Handle partial/full-name variations (e.g., "Mohamed Mounir" <-> "Mohamed Mounir AbdMagid")
-      if (supNorm.length >= 6 && leaderNorm.length >= 6) {
-        if (leaderNorm.startsWith(supNorm) || supNorm.startsWith(leaderNorm)) return true;
-      }
-      // Handle first + last token match across spacing/spelling variants (e.g., "Ahmed Elsawy" <-> "Ahmed El Sawy")
-      const supTokens = String(supervisorName || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
-      const leaderTokens = String(leaderUser.name || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
-      if (supTokens.length >= 2 && leaderTokens.length >= 2) {
-        const supFirst = supTokens[0].replace(/[^a-z0-9]/g, '');
-        const leaderFirst = leaderTokens[0].replace(/[^a-z0-9]/g, '');
-        const supRest = supTokens.slice(1).join('').replace(/[^a-z0-9]/g, '');
-        const leaderRest = leaderTokens.slice(1).join('').replace(/[^a-z0-9]/g, '');
-        if (supFirst === leaderFirst && (supRest === leaderRest || leaderRest.startsWith(supRest) || supRest.startsWith(leaderRest))) {
-          return true;
-        }
-      }
-      return false;
-    }
+    function getTeamMembersForLeader(user) {
+      if (!user) return [];
+      const leaderNorm = normalizeLeaderKey(user.name);
+      if (!leaderNorm) return [];
+      const leaderTokens = String(user.name || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const firstTwoKey = leaderTokens.length >= 2 ? (leaderTokens[0] + leaderTokens[1]).replace(/[^a-z0-9]/g, '') : leaderNorm;
 
-    function getTeamMembersForLeader(leaderUser) {
-      if (!leaderUser) return [];
-      return agents
-        .filter(a => String(a.id) !== String(leaderUser.id) && doesSupervisorMatchLeader(a.supervisor, leaderUser))
-        .sort((a, b) => Number(a.empId) - Number(b.empId));
+      return agents.filter(a => {
+        if (String(a.empId) === String(user.empId)) return false;
+        const supNorm = normalizeLeaderKey(a.supervisor);
+        if (!supNorm) return false;
+        return (
+          supNorm === leaderNorm ||
+          (firstTwoKey.length >= 6 && supNorm === firstTwoKey) ||
+          (leaderNorm.length >= 6 && supNorm.includes(leaderNorm)) ||
+          (supNorm.length >= 6 && leaderNorm.includes(supNorm))
+        );
+      });
     }
 
     function isUserALeader(user) {
-      if (!user) return false;
-      if (getTeamMembersForLeader(user).length > 0) return true;
-      const lobLower = String(user.lob || '').toLowerCase();
-      return /team\s*lead|qa\s*lead|manager/.test(lobLower);
+      return getTeamMembersForLeader(user).length > 0;
     }
 
-    function updateLeaderSidebarRosterBox(leaderUser) {
+    function updateLeaderSidebarRosterBox(user) {
+      const team = getTeamMembersForLeader(user);
+      const hasTeam = team.length > 0;
       const box = document.getElementById('emp-leader-sidebar-team-box');
-      const sizeBadge = document.getElementById('emp-sidebar-team-size-badge');
-      const pillsWrap = document.getElementById('emp-sidebar-team-pills');
+      const countBadge = document.getElementById('emp-sidebar-team-size-badge');
+      const pillsBox = document.getElementById('emp-sidebar-team-pills');
+      const navBtn = document.getElementById('emp-nav-myteam-btn');
       const navBadge = document.getElementById('emp-nav-myteam-badge');
-      const myTeamBtn = document.getElementById('emp-nav-myteam-btn');
 
-      const isLeader = isUserALeader(leaderUser);
-      const team = getTeamMembersForLeader(leaderUser);
-
-      if (myTeamBtn) myTeamBtn.classList.toggle('hidden', !isLeader);
+      if (navBtn) navBtn.classList.toggle('hidden', !hasTeam);
       if (navBadge) navBadge.textContent = String(team.length);
-      if (!box || !sizeBadge || !pillsWrap) return;
 
-      if (!isLeader) {
-        box.classList.add('hidden');
-        return;
-      }
-
-      box.classList.remove('hidden');
-      sizeBadge.textContent = `${team.length} Agent${team.length === 1 ? '' : 's'}`;
-      pillsWrap.innerHTML = team.length === 0
-        ? `<span class="text-[11px] text-slate-400">No direct reports assigned</span>`
-        : team.map(m => {
-            const isSelected = String(leaderInspectedAgentId || '') === String(m.id);
+      if (box) box.classList.toggle('hidden', !hasTeam);
+      if (countBadge) countBadge.textContent = `${team.length} Agent${team.length === 1 ? '' : 's'}`;
+      if (pillsBox && hasTeam) {
+        pillsBox.innerHTML = team
+          .slice()
+          .sort((a, b) => Number(a.empId) - Number(b.empId))
+          .map(member => {
+            const isSelected = String(leaderInspectedAgentId) === String(member.id);
             return `
-              <button type="button" onclick="inspectTeamMemberMetrics('${escapeHtml(m.id)}')"
-                title="View #${escapeHtml(m.empId)} ${escapeHtml(m.name)}'s metrics"
-                class="px-2 py-1 rounded-lg text-[11px] font-medium transition truncate max-w-full ${
+              <button type="button" onclick="inspectTeamMemberMetrics('${escapeHtml(member.id)}')"
+                title="View #${escapeHtml(member.empId)} ${escapeHtml(member.name)}'s metrics"
+                class="px-2 py-0.5 rounded-md text-[11px] font-medium transition truncate max-w-full ${
                   isSelected
-                    ? 'bg-cyan-500/30 text-white border border-cyan-300/60 font-semibold'
-                    : 'bg-white/5 hover:bg-indigo-500/25 text-slate-200 border border-white/10'
+                    ? 'bg-indigo-600 text-white border border-indigo-400/50'
+                    : 'bg-white/5 hover:bg-white/15 text-slate-200 border border-white/10'
                 }">
-                <span class="font-mono text-cyan-300">#${escapeHtml(m.empId)}</span> ${escapeHtml(m.name.split(' ')[0])}
+                <span class="font-mono text-cyan-300">#${escapeHtml(member.empId)}</span> ${escapeHtml(member.name.split(' ')[0])}
               </button>
             `;
           }).join('');
+      }
     }
 
     function inspectTeamMemberMetrics(memberId) {
@@ -2599,10 +2647,10 @@
 
     function clearLeaderInspectAgent() {
       leaderInspectedAgentId = null;
-      const baseUser = (isAdminInAgentView && adminPreviewAgentId)
+      const target = (isAdminInAgentView && adminPreviewAgentId)
         ? (agents.find(a => a.id === adminPreviewAgentId) || currentSessionUser)
         : currentSessionUser;
-      if (baseUser) renderEmployeePortal(baseUser);
+      if (target) renderEmployeePortal(target);
     }
 
     function completeSignIn(user) {
@@ -2654,15 +2702,14 @@
         .sort((a, b) => Number(a.empId) - Number(b.empId))
         .map(a => `<option value="${escapeHtml(a.id)}">#${escapeHtml(a.empId)} — ${escapeHtml(a.name)}</option>`)
         .join('');
-      if (!agents.some(a => a.id === adminPreviewAgentId)) {
-        adminPreviewAgentId = agents.length > 0 ? agents[0].id : null;
-      }
-      if (adminPreviewAgentId) sel.value = adminPreviewAgentId;
+      if (!adminPreviewAgentId && agents.length > 0) adminPreviewAgentId = agents[0].id;
+      sel.value = adminPreviewAgentId;
     }
 
     function toggleAdminAgentView() {
       if (!currentSessionUser || currentSessionUser.role !== 'admin') return;
       isAdminInAgentView = !isAdminInAgentView;
+      leaderInspectedAgentId = null;
       const btn = document.getElementById('toggle-agent-view-btn');
       const sel = document.getElementById('admin-preview-agent-select');
 
@@ -2688,8 +2735,8 @@
       const target = agents.find(a => a.id === adminPreviewAgentId) || agents[0];
       if (!target) return;
 
-      const hasTeam = isUserALeader(target);
       updateLeaderSidebarRosterBox(target);
+      const hasTeam = isUserALeader(target);
       if (!hasTeam && activeEmployeeTab === 'my_team') activeEmployeeTab = 'metric';
 
       if (activeEmployeeTab === 'my_team') renderLeaderTeamView(target);
@@ -2776,7 +2823,6 @@
         renderDashboard();
         renderAgentMetricsTable();
         renderWorkforceRequestsQueue();
-        renderManageUsersTable();
       } else {
         const target = (isAdminInAgentView && adminPreviewAgentId)
           ? (agents.find(a => a.id === adminPreviewAgentId) || currentSessionUser)
@@ -2890,6 +2936,12 @@
             ? `<span class="block text-[10px] text-rose-300 font-mono">Includes -${formatNum(calc.carryoverFrom2026)}d 2026 deficit</span>`
             : '';
 
+          const is2027View = currentDatePreset === 'cycle2027';
+          const bankedAn = is2027View ? Number(agent.usedDays2027 || 0) : Number(agent.usedDays || 0);
+          const sheetAn = is2027View ? 0 : Number(agent.monthlyAnnualTaken ?? agent.metrics?.an ?? 0);
+          const bankedCl = is2027View ? Number(agent.casualUsedDays2027 || 0) : Number(agent.casualUsedDays || 0);
+          const sheetCl = is2027View ? 0 : Number(agent.monthlyCasualTaken ?? agent.metrics?.cl ?? 0);
+
           return `
             <tr class="hover:bg-white/5 transition">
               <td class="py-2.5 px-3">
@@ -2910,19 +2962,21 @@
                 ${agent.seniorFrom ? `<span class="block text-[10px] text-indigo-300 leading-tight">1.75: ${escapeHtml(agent.seniorFrom)}</span>` : ''}
               </td>
               <td class="py-2.5 px-2 text-right font-mono font-bold text-indigo-300">${formatNum(calc.accrued)}</td>
-              <td class="py-2.5 px-2 text-center">
+              <td class="py-2.5 px-2 text-center" title="Banked: ${formatNum(bankedAn)} + Current Sheet: ${formatNum(sheetAn)}">
                 <div class="inline-flex items-center gap-1">
                   <button type="button" onclick="adjustAgentLeave('${agent.id}', 'annual', -0.5)" class="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 text-white font-bold text-xs">-</button>
                   <span class="font-mono font-semibold text-white w-7 text-center">${formatNum(calc.totalAnnual)}</span>
                   <button type="button" onclick="adjustAgentLeave('${agent.id}', 'annual', 0.5)" class="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 text-white font-bold text-xs">+</button>
                 </div>
+                <span class="block text-[9px] text-slate-400 font-mono leading-tight mt-0.5">B:${formatNum(bankedAn)} + S:${formatNum(sheetAn)}</span>
               </td>
-              <td class="py-2.5 px-2 text-center">
+              <td class="py-2.5 px-2 text-center" title="Banked: ${formatNum(bankedCl)} + Current Sheet: ${formatNum(sheetCl)}">
                 <div class="inline-flex items-center gap-1">
                   <button type="button" onclick="adjustAgentLeave('${agent.id}', 'casual', -0.5)" class="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 text-white font-bold text-xs">-</button>
                   <span class="font-mono font-semibold text-amber-300 w-7 text-center">${formatNum(calc.totalCasual)}</span>
                   <button type="button" onclick="adjustAgentLeave('${agent.id}', 'casual', 0.5)" class="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 text-white font-bold text-xs">+</button>
                 </div>
+                <span class="block text-[9px] text-slate-400 font-mono leading-tight mt-0.5">B:${formatNum(bankedCl)} + S:${formatNum(sheetCl)}</span>
               </td>
               <td class="py-2.5 px-2.5 text-right">
                 <span class="font-mono font-extrabold text-xs ${isNeg ? 'text-rose-400' : 'text-emerald-400'}">${formatNum(calc.availableBalance)}</span>
@@ -3998,7 +4052,13 @@
       document.getElementById('agent-name').value = agent ? agent.name : '';
       document.getElementById('agent-supervisor').value = agent ? agent.supervisor : '';
       document.getElementById('agent-joining-date').value = agent ? agent.joiningDate : '2026-01-01';
-      document.getElementById('agent-rate').value = agent ? String(agent.rate || 1.25) : '1.25';
+      const rateSel = document.getElementById('agent-rate');
+      if (rateSel) {
+        const isSabban = agent && String(agent.empId) === '234';
+        const opt25 = rateSel.querySelector('option[value="2.5"]');
+        if (opt25) opt25.disabled = !isSabban;
+        rateSel.value = isSabban ? '2.5' : (agent ? String(Number(agent.rate) === 2.5 ? 1.75 : (agent.rate || 1.25)) : '1.25');
+      }
       document.getElementById('agent-senior-from').value = agent && agent.seniorFrom ? agent.seniorFrom : '';
       document.getElementById('agent-used-days').value = agent ? agent.usedDays : 0;
       document.getElementById('agent-casual-days').value = agent ? agent.casualUsedDays : 0;
@@ -4018,6 +4078,7 @@
       const supervisor = document.getElementById('agent-supervisor').value.trim();
       const joiningDate = document.getElementById('agent-joining-date').value;
       const rawRate = Number(document.getElementById('agent-rate').value || 1.25);
+      const clampedNonSabban = empId !== '234' && rawRate === 2.5;
       const rate = empId === '234' ? 2.5 : (rawRate === 2.5 ? 1.75 : rawRate);
       const seniorFrom = document.getElementById('agent-senior-from').value || null;
       const usedDays = Number(document.getElementById('agent-used-days').value || 0);
@@ -4055,7 +4116,9 @@
       closeAgentModal();
       renderDashboard();
       renderManageUsersTable();
-      showToast(`Saved ${name} (#${empId}).`);
+      showToast(clampedNonSabban
+        ? `Saved ${name} (#${empId}) at 1.75/mo (2.5/mo is reserved strictly for Khaled El Sabban #234).`
+        : `Saved ${name} (#${empId}).`);
     }
 
     async function inlineUpdateAgentJoiningDate(agentId, newDate) {
@@ -4134,8 +4197,8 @@
             <td class="py-2 px-3">
               <select class="bulk-rate-select px-2.5 py-1 text-xs font-mono glass-input">
                 <option value="1.25" ${Number(a.rate) === 1.25 ? 'selected' : ''}>1.25</option>
-                <option value="1.75" ${Number(a.rate) === 1.75 ? 'selected' : ''}>1.75</option>
-                <option value="2.5" ${Number(a.rate) === 2.5 ? 'selected' : ''}>2.50</option>
+                <option value="1.75" ${Number(a.rate) === 1.75 || (Number(a.rate) === 2.5 && String(a.empId) !== '234') ? 'selected' : ''}>1.75</option>
+                ${String(a.empId) === '234' ? `<option value="2.5" ${Number(a.rate) === 2.5 ? 'selected' : ''}>2.50</option>` : ''}
               </select>
             </td>
             <td class="py-2 px-3">
@@ -4179,7 +4242,9 @@
         const parsedDate = normalizePastedDate(parts[1]);
         if (parsedDate) row.querySelector('.bulk-join-input').value = parsedDate;
         if (parts[2] && !isNaN(Number(parts[2]))) {
-          row.querySelector('.bulk-rate-select').value = String(Number(parts[2]));
+          const parsedRate = Number(parts[2]);
+          const safeRate = id === '234' ? parsedRate : (parsedRate === 2.5 ? 1.75 : parsedRate);
+          row.querySelector('.bulk-rate-select').value = String(safeRate);
         }
         matched++;
       }
@@ -4193,8 +4258,8 @@
         const agent = agents.find(a => String(a.empId) === String(empId));
         if (!agent) continue;
         const newJoin = row.querySelector('.bulk-join-input')?.value;
-        const rawRate = Number(row.querySelector('.bulk-rate-select')?.value || 1.25);
-        const newRate = String(empId) === '234' ? 2.5 : (rawRate === 2.5 ? 1.75 : rawRate);
+        const rawBulkRate = Number(row.querySelector('.bulk-rate-select')?.value || 1.25);
+        const newRate = String(empId) === '234' ? rawBulkRate : (rawBulkRate === 2.5 ? 1.75 : rawBulkRate);
         const newSenior = row.querySelector('.bulk-senior-input')?.value || null;
         if (newJoin) agent.joiningDate = newJoin;
         agent.rate = newRate;
@@ -4253,14 +4318,87 @@
       reader.readAsText(file);
     }
 
-    function startNewMonthRollover() {
-      agents.forEach(a => {
+    function openSaveMonthlyLeavesModal() {
+      const affected = [];
+      let totalAn = 0;
+      let totalCl = 0;
+
+      for (const a of agents) {
+        const an = Number(a.monthlyAnnualTaken ?? a.metrics?.an ?? 0);
+        const cl = Number(a.monthlyCasualTaken ?? a.metrics?.cl ?? 0);
+        if (an > 0 || cl > 0) {
+          totalAn += an;
+          totalCl += cl;
+          affected.push({ empId: a.empId, name: a.name, an, cl });
+        }
+      }
+
+      document.getElementById('bank-summary-agents').textContent = String(affected.length);
+      document.getElementById('bank-summary-an').textContent = formatNum(totalAn);
+      document.getElementById('bank-summary-cl').textContent = formatNum(totalCl);
+
+      const previewEl = document.getElementById('bank-summary-preview-list');
+      if (previewEl) {
+        previewEl.innerHTML = affected.length === 0
+          ? `<div class="text-slate-400 text-center py-2">No unbanked monthly AN or CL leaves currently in the Google Sheet. Confirming will reset monthly sheet counters to 0 for the new month.</div>`
+          : affected.map(item => `
+              <div class="flex items-center justify-between gap-2 py-1 border-b border-white/5 last:border-b-0">
+                <span class="text-slate-200 font-medium truncate"><span class="font-mono text-cyan-300 mr-1">#${escapeHtml(item.empId)}</span>${escapeHtml(item.name)}</span>
+                <span class="font-mono text-xs shrink-0">
+                  ${item.an > 0 ? `<span class="text-cyan-300 font-semibold">+${formatNum(item.an)} AN</span>` : ''}
+                  ${item.an > 0 && item.cl > 0 ? ' • ' : ''}
+                  ${item.cl > 0 ? `<span class="text-amber-300 font-semibold">+${formatNum(item.cl)} CL</span>` : ''}
+                </span>
+              </div>
+            `).join('');
+      }
+
+      document.getElementById('save-monthly-leaves-modal')?.classList.remove('hidden');
+    }
+
+    function closeSaveMonthlyLeavesModal() {
+      document.getElementById('save-monthly-leaves-modal')?.classList.add('hidden');
+    }
+
+    async function confirmSaveMonthlyLeavesAndRollover() {
+      closeSaveMonthlyLeavesModal();
+      const is2027Target = currentDatePreset === 'cycle2027' || getLiveToday().getFullYear() >= 2027;
+      let bankedAnTotal = 0;
+      let bankedClTotal = 0;
+
+      for (const a of agents) {
+        const sheetAn = Number(a.monthlyAnnualTaken ?? a.metrics?.an ?? 0);
+        const sheetCl = Number(a.monthlyCasualTaken ?? a.metrics?.cl ?? 0);
+
+        if (is2027Target) {
+          a.usedDays2027 = Number(a.usedDays2027 || 0) + sheetAn;
+          a.casualUsedDays2027 = Number(a.casualUsedDays2027 || 0) + sheetCl;
+        } else {
+          a.usedDays = Number(a.usedDays || 0) + sheetAn;
+          a.casualUsedDays = Number(a.casualUsedDays || 0) + sheetCl;
+        }
+
+        bankedAnTotal += sheetAn;
+        bankedClTotal += sheetCl;
+
         a.monthlyAnnualTaken = 0;
         a.monthlyCasualTaken = 0;
-      });
+        if (a.metrics) {
+          a.metrics.an = 0;
+          a.metrics.cl = 0;
+        }
+        await saveSingleAgentToCloud(a);
+      }
+
+      sheetSyncConfig.lastBankedAt = formatSyncTimestamp(new Date());
       saveAgentsToLocal();
-      renderDashboard();
-      showToast('1st-of-Month rollover complete!');
+      updateLastSyncedDisplays();
+      refreshActiveViews();
+      showToast(`Saved & banked ${formatNum(bankedAnTotal)} AN + ${formatNum(bankedClTotal)} CL days! Monthly counters reset for the new month.`);
+    }
+
+    function startNewMonthRollover() {
+      openSaveMonthlyLeavesModal();
     }
 
     // Expose all handlers to global window
@@ -4311,6 +4449,9 @@
       fetchFromGoogleSheetURL,
       quickSyncConnectedGoogleSheet,
       toggleGoogleSheetAutoSync,
+      openSaveMonthlyLeavesModal,
+      closeSaveMonthlyLeavesModal,
+      confirmSaveMonthlyLeavesAndRollover,
       startNewMonthRollover,
       exportSummaryCSV,
       autoCalculateLeaveRequestDays,
