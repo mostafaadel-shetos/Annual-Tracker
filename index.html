@@ -1642,7 +1642,7 @@
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_MASTER_SHEET_URL = "https://docs.google.com/spreadsheets/d/1OuGy00FQkf0vcpbXgoPP2u72tvOdN4BNMs6xFO7OgTk/edit?usp=sharing";
-    const LOCAL_AGENTS_STORAGE_KEY = 'tempo_agents_roster_v5';
+    const LOCAL_AGENTS_STORAGE_KEY = 'tempo_agents_roster_v6';
     const LOCAL_DELETED_AGENTS_KEY = 'tempo_deleted_agents_v1';
     const LOCAL_SHEET_CFG_KEY = 'tempo_sheet_cfg_v4';
     const LOCAL_REQUESTS_STORAGE_KEY = 'tempo_leave_requests_v1';
@@ -1762,23 +1762,23 @@
     function getDefaultAgents() {
       const rawRoster = [
         { empId: '868', name: 'Abdelrahman Fathy', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 6, casualUsedDays: 0, metrics: { attendancePct: '100.0%', adherencePct: '99%', utilizationPct: '100.0%', offDays: 8, attendedDays: 19, latenessCount: 9, latenessMinutes: 138 } },
-        { empId: '875', name: 'Ahmed Essam', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-02-01', rate: 1.25, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 2, attendedDays: 4 } },
+        { empId: '875', name: 'Ahmed Essam', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 5, casualUsedDays: 0, metrics: { offDays: 2, attendedDays: 4 } },
         { empId: '914', name: 'Ahmed Keshk', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
         { empId: '755', name: 'Aida Clement', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2023-02-06', rate: 1.75, usedDays: 13, casualUsedDays: 0, metrics: { attendancePct: '100.0%', adherencePct: '99%', offDays: 6, attendedDays: 18, an: 3, latenessCount: 7, latenessMinutes: 52, earlyLeaveCount: 1 } },
         { empId: '922', name: 'Alaa Mousa', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '83.3%', adherencePct: '99%', absentDays: 3, offDays: 9, attendedDays: 15, upl: 3, latenessCount: 1, latenessMinutes: 93 } },
         { empId: '880', name: 'Ammar Ahmed', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '94.7%', adherencePct: '99%', absentDays: 1, offDays: 8, attendedDays: 18, upl: 1, latenessCount: 6, latenessMinutes: 58, earlyLeaveCount: 1 } },
         { empId: '908', name: 'Amr El Torgman', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '88.9%', absentDays: 2, offDays: 9, attendedDays: 16, upl: 2 } },
-        { empId: '876', name: 'Andrew Osama Khalil', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-06-08', rate: 1.25, seniorFrom: '2027-06-01', usedDays: 1, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18, earlyLeaveCount: 1 } },
+        { empId: '876', name: 'Andrew Osama Khalil', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-06-08', rate: 1.25, seniorFrom: '2027-06-01', usedDays: 2, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18, earlyLeaveCount: 1 } },
         { empId: '850', name: 'Ashraf Essam', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2025-01-20', rate: 1.75, usedDays: 14, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 14, an: 5, latenessCount: 3, latenessMinutes: 3 } },
         { empId: '851', name: 'Hala Ayman', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2025-07-14', rate: 1.25, seniorFrom: '2026-07-01', usedDays: 12, casualUsedDays: 0, metrics: { attendancePct: '90.0%', adherencePct: '99%', absentDays: 2, offDays: 7, attendedDays: 18, upl: 2, latenessCount: 15, latenessMinutes: 76, earlyLeaveCount: 1, lostMinutes: 169 } },
         { empId: '476', name: 'Hassan Khallaf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2022-03-07', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 9, attendedDays: 18, latenessCount: 7, latenessMinutes: 78, earlyLeaveCount: 1 } },
         { empId: '882', name: 'Ibrahem Mohamed Mosbah', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 4, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19, earlyLeaveCount: 1 } },
         { empId: '909', name: 'Khaled Ahmed Abbas', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '89.5%', absentDays: 2, offDays: 7, attendedDays: 17, upl: 2 } },
-        { empId: '174', name: 'Mohab Magdy', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2021-04-05', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 16, an: 3, earlyLeaveCount: 1 } },
+        { empId: '174', name: 'Mohab Magdy', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2021-04-05', rate: 1.75, usedDays: 10, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 16, an: 3, earlyLeaveCount: 1 } },
         { empId: '889', name: 'Mohamed Faheem', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 1, casualUsedDays: 0, metrics: { adherencePct: '97%', offDays: 8, attendedDays: 18, an: 1, latenessCount: 7, latenessMinutes: 329 } },
         { empId: '912', name: 'Mohamed Shebl', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
         { empId: '878', name: 'Mostafa Ashraf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 13, an: 5, latenessCount: 1, latenessMinutes: 5, earlyLeaveCount: 1 } },
-        { empId: '865', name: 'Mostafa Mohamed Hosny', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 5, casualUsedDays: 0, metrics: { attendancePct: '90.9%', absentDays: 1, offDays: 6, attendedDays: 10, sk: 1, an: 10, earlyLeaveCount: 1 } },
+        { empId: '865', name: 'Mostafa Mohamed Hosny', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 6, casualUsedDays: 0, metrics: { attendancePct: '90.9%', absentDays: 1, offDays: 6, attendedDays: 10, sk: 1, an: 10, earlyLeaveCount: 1 } },
         { empId: '523', name: 'Nada Ashraf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2022-07-25', rate: 1.75, usedDays: 18, casualUsedDays: 0, metrics: { attendancePct: '94.4%', adherencePct: '99%', absentDays: 1, offDays: 9, attendedDays: 17, cl: 1, latenessCount: 11, latenessMinutes: 80, earlyLeaveCount: 1 } },
         { empId: '913', name: 'Noureldin Mahmoud Hassan', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
         { empId: '873', name: 'Salma Atef', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 4, casualUsedDays: 0, metrics: { attendancePct: '95.0%', adherencePct: '99%', absentDays: 1, offDays: 7, attendedDays: 19, upl: 1, latenessCount: 9, latenessMinutes: 60 } },
@@ -1924,6 +1924,13 @@
         });
       }
 
+      // Deserved 2026 rounds to whole days on Today (01 Dec 2026) & 2026 EOY to match company policy:
+      // 2.5/mo -> 28, 1.75/mo -> 19, 14-Jul-25 -> 17, 04-May-26 -> 9, 08-Jun-26 -> 8, 06-Jul-26 -> 6, 14-Sep-26 -> 4, 28-Sep-26 -> 3
+      const deserved2026 = Math.round(accrued);
+      if (schedule.length > 0 && deserved2026 !== accrued) {
+        schedule[schedule.length - 1].cumulativeAccrued = deserved2026;
+      }
+
       const octBaselineAnnual = Number(agent.usedDays || 0);
       const octBaselineCasual = Number(agent.casualUsedDays || 0);
       const liveNovAnnual = Number(agent.monthlyAnnualTaken ?? agent.metrics?.an ?? 0);
@@ -1932,10 +1939,10 @@
       const totalAnnual = octBaselineAnnual + liveNovAnnual;
       const totalCasual = octBaselineCasual + liveNovCasual;
       const totalUsed = totalAnnual + totalCasual;
-      const availableBalance = accrued - totalUsed;
+      const availableBalance = deserved2026 - totalUsed;
 
       return {
-        accrued,
+        accrued: deserved2026,
         octBaselineAnnual,
         octBaselineCasual,
         liveNovAnnual,
