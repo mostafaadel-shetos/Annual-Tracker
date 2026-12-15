@@ -398,7 +398,7 @@
             class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition shrink-0 md:shrink">
             <span class="inline-flex items-center gap-2.5">
               <i class="fa-solid fa-calendar-days w-4 text-center"></i>
-              <span>2026 / 2027 Accrual</span>
+              <span>2027 Annual Leave Cycle</span>
             </span>
           </button>
 
@@ -424,6 +424,10 @@
             <i class="fa-solid fa-floppy-disk"></i>
             <span>Save Monthly Leaves</span>
           </button>
+          <button type="button" onclick="openMonthlyUsageUploadModal()"
+            class="w-full py-2 px-3 text-xs font-semibold rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 inline-flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-file-import"></i><span>Upload Monthly Leave Usage</span>
+          </button>
           <p id="admin-last-banked-label" class="text-[10px] text-emerald-300/80 text-center font-mono hidden"></p>
         </div>
       </aside>
@@ -442,7 +446,7 @@
             <div class="glass-panel p-5">
               <span class="text-xs font-medium text-slate-400">Total Accrued to Date</span>
               <div id="kpi-total-accrued" class="text-2xl font-extrabold text-indigo-300 font-mono mt-1">0</div>
-              <span id="kpi-ref-date-label" class="text-[11px] text-slate-400">As of Today</span>
+              <span id="kpi-ref-date-label" class="text-[11px] text-slate-400">2027 opening balance • 01 Jan 2027</span>
             </div>
             <div class="glass-panel p-5">
               <span class="text-xs font-medium text-slate-400">Total Taken (AN + CL)</span>
@@ -452,7 +456,7 @@
             <div class="glass-panel p-5">
               <span class="text-xs font-medium text-slate-400">Net Remaining Balance</span>
               <div id="kpi-total-remaining" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1">0</div>
-              <span class="text-[11px] text-slate-400">2026 Negative carries to 2027</span>
+              <span class="text-[11px] text-slate-400">2027 annual leave balance</span>
             </div>
           </section>
 
@@ -460,18 +464,13 @@
           <section class="glass-panel p-5 space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="preset-today-btn" onclick="setDatePreset('today')"
-                  class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white">Today</button>
-                <button type="button" id="preset-yearend-btn" onclick="setDatePreset('yearend')"
-                  class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">2026 EOY (31 Dec 2026)</button>
-                <button type="button" id="preset-cycle2027-btn" onclick="setDatePreset('cycle2027')"
-                  class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-400/25">2027 New Cycle</button>
-                <select id="cycle2027-month-select" onchange="setCycle2027Month(this.value)" class="hidden px-2.5 py-1.5 text-xs glass-input">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">2027 Accrual Date:</span>
+                <select id="cycle2027-month-select" onchange="setCycle2027Month(this.value)" class="px-2.5 py-1.5 text-xs glass-input">
                   <option value="2027-01-01">01 Jan 2027</option>
                   <option value="2027-02-01">01 Feb 2027</option>
                   <option value="2027-03-01">01 Mar 2027</option>
                   <option value="2027-04-01">01 Apr 2027</option>
-                  <option value="2027-05-01">01 May 2027 (Mostafa 1.75)</option>
+                  <option value="2027-05-01">01 May 2027</option>
                   <option value="2027-06-01">01 Jun 2027</option>
                   <option value="2027-07-01">01 Jul 2027</option>
                   <option value="2027-08-01">01 Aug 2027</option>
@@ -622,20 +621,14 @@
           </section>
         </div>
 
-        <!-- SUB-TAB D: 2026 / 2027 MONTH-OVER-MONTH ACCRUAL & NEGATIVE CARRYOVER -->
+        <!-- SUB-TAB D: 2027 MONTH-OVER-MONTH ACCRUAL -->
         <div id="admin-subtab-analytics" class="hidden space-y-5 animate-view-in">
           <section class="glass-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-white">Month-over-Month Accrual &amp; Negative Carryover Ledger</h2>
+              <h2 class="text-base sm:text-lg font-bold text-white">2027 Month-over-Month Accrual Ledger</h2>
               <p class="text-xs text-slate-400 mt-0.5">
-                Any negative balance at the end of 2026 carries forward into 2027 and deducts month-by-month from new year accruals.
+                Monthly balances through 01 Jan 2028, including the final accrual and December 2027 usage deduction.
               </p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="analytics-yr-2026-btn" onclick="setAnalyticsYear(2026)"
-                class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white">2026 Cycle</button>
-              <button type="button" id="analytics-yr-2027-btn" onclick="setAnalyticsYear(2027)"
-                class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">2027 Cycle (with Carryover)</button>
             </div>
           </section>
 
@@ -806,14 +799,8 @@
         </button>
 
         <div id="emp-date-preset-bar" class="hidden glass-panel p-3.5 w-full flex flex-wrap items-center gap-2.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Accrual Milestone:</span>
-          <button type="button" id="emp-preset-today-btn" onclick="setEmployeeDatePreset('today')"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white">Today</button>
-          <button type="button" id="emp-preset-yearend-btn" onclick="setEmployeeDatePreset('yearend')"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10">2026 EOY (31 Dec 2026)</button>
-          <button type="button" id="emp-preset-cycle2027-btn" onclick="setEmployeeDatePreset('cycle2027')"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-cyan-300 border border-cyan-400/25">2027 Reset (01 Feb 2027)</button>
-          <select id="emp-cycle2027-month-select" onchange="setEmployeeCycle2027Month(this.value)" class="hidden px-3 py-2 text-xs sm:text-sm glass-input">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">2027 Accrual Date:</span>
+          <select id="emp-cycle2027-month-select" onchange="setEmployeeCycle2027Month(this.value)" class="px-3 py-2 text-xs sm:text-sm glass-input">
             <option value="2027-01-01">01 Jan 2027</option>
             <option value="2027-02-01">01 Feb 2027</option>
             <option value="2027-03-01">01 Mar 2027</option>
@@ -989,7 +976,7 @@
           <div class="glass-panel p-6">
             <span class="text-xs sm:text-sm font-medium text-slate-400">Total Accrued</span>
             <div id="emp-bal-accrued" class="text-2xl sm:text-3xl font-extrabold text-indigo-300 font-mono mt-1.5">0</div>
-            <span id="emp-bal-carryover-note" class="text-xs text-slate-400 mt-1 block">2026 Cycle</span>
+            <span id="emp-bal-carryover-note" class="text-xs text-slate-400 mt-1 block">2027 Annual Cycle</span>
           </div>
           <div class="glass-panel p-6">
             <span class="text-xs sm:text-sm font-medium text-slate-400">Total Deducted (AN + CL)</span>
@@ -1455,11 +1442,11 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">2026 Base Annual Taken</label>
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">2027 Annual Leave Taken</label>
             <input type="number" step="0.5" id="agent-used-days" value="0" class="w-full px-3 py-2 text-xs font-mono glass-input" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">2026 Base Casual Taken</label>
+            <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">2027 Casual Leave Taken</label>
             <input type="number" step="0.5" id="agent-casual-days" value="0" class="w-full px-3 py-2 text-xs font-mono glass-input" />
           </div>
         </div>
@@ -1583,6 +1570,47 @@
           <i class="fa-solid fa-trash-can"></i>
           <span>Delete User</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY LEAVE USAGE UPLOAD -->
+  <div id="monthly-usage-upload-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeMonthlyUsageUploadModal()">
+    <div class="glass-modal w-full max-w-xl p-6 space-y-4 border border-cyan-400/30">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Upload Monthly Leave Usage</h3>
+          <p class="text-xs text-slate-300 mt-1">Upload the previous month's Annual and Casual Leave usage. The values replace that month's previous upload.</p>
+        </div>
+        <button type="button" onclick="closeMonthlyUsageUploadModal()" class="p-2 rounded-xl hover:bg-white/10 text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-400/25 text-xs text-cyan-100 leading-relaxed">
+        Example: upload January 2027 usage on 01 February. Mostafa Adel (#522) at 1.75 days/month with 1 Annual Leave day taken will show 0.75 remaining.
+      </div>
+      <div>
+        <label for="monthly-usage-month" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Month leave was taken</label>
+        <select id="monthly-usage-month" class="w-full px-3 py-2.5 text-sm glass-input">
+          <option value="2027-01">January 2027</option><option value="2027-02">February 2027</option>
+          <option value="2027-03">March 2027</option><option value="2027-04">April 2027</option>
+          <option value="2027-05">May 2027</option><option value="2027-06">June 2027</option>
+          <option value="2027-07">July 2027</option><option value="2027-08">August 2027</option>
+          <option value="2027-09">September 2027</option><option value="2027-10">October 2027</option>
+          <option value="2027-11">November 2027</option><option value="2027-12">December 2027</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="flex-1 min-w-[220px] px-3.5 py-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200 cursor-pointer">
+          <i class="fa-solid fa-file-csv text-emerald-400 mr-2"></i>Select CSV file
+          <input id="monthly-usage-csv" type="file" accept=".csv,text/csv" class="hidden" onchange="previewMonthlyUsageCSV(event)" />
+        </label>
+        <button type="button" onclick="downloadMonthlyUsageTemplate()" class="px-3.5 py-3 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-400/25">
+          <i class="fa-solid fa-download mr-1.5"></i>Template
+        </button>
+      </div>
+      <div id="monthly-usage-preview" class="hidden max-h-48 overflow-y-auto rounded-xl bg-slate-950/60 border border-white/10 p-3 text-xs text-slate-300"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+        <button type="button" onclick="closeMonthlyUsageUploadModal()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">Cancel</button>
+        <button type="button" id="monthly-usage-save-btn" onclick="saveMonthlyUsageUpload()" disabled class="px-4 py-2 text-xs font-bold rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white"><i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Save Monthly Usage</button>
       </div>
     </div>
   </div>
@@ -1761,67 +1789,849 @@
 
     function getDefaultAgents() {
       const rawRoster = [
-        { empId: '868', name: 'Abdelrahman Fathy', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 6, casualUsedDays: 0, metrics: { attendancePct: '100.0%', adherencePct: '99%', utilizationPct: '100.0%', offDays: 8, attendedDays: 19, latenessCount: 9, latenessMinutes: 138 } },
-        { empId: '875', name: 'Ahmed Essam', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 5, casualUsedDays: 0, metrics: { offDays: 2, attendedDays: 4 } },
-        { empId: '914', name: 'Ahmed Keshk', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '755', name: 'Aida Clement', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2023-02-06', rate: 1.75, usedDays: 13, casualUsedDays: 0, metrics: { attendancePct: '100.0%', adherencePct: '99%', offDays: 6, attendedDays: 18, an: 3, latenessCount: 7, latenessMinutes: 52, earlyLeaveCount: 1 } },
-        { empId: '922', name: 'Alaa Mousa', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '83.3%', adherencePct: '99%', absentDays: 3, offDays: 9, attendedDays: 15, upl: 3, latenessCount: 1, latenessMinutes: 93 } },
-        { empId: '880', name: 'Ammar Ahmed', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '94.7%', adherencePct: '99%', absentDays: 1, offDays: 8, attendedDays: 18, upl: 1, latenessCount: 6, latenessMinutes: 58, earlyLeaveCount: 1 } },
-        { empId: '908', name: 'Amr El Torgman', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '88.9%', absentDays: 2, offDays: 9, attendedDays: 16, upl: 2 } },
-        { empId: '876', name: 'Andrew Osama Khalil', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-06-08', rate: 1.25, seniorFrom: '2027-06-01', usedDays: 2, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18, earlyLeaveCount: 1 } },
-        { empId: '850', name: 'Ashraf Essam', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2025-01-20', rate: 1.75, usedDays: 14, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 14, an: 5, latenessCount: 3, latenessMinutes: 3 } },
-        { empId: '851', name: 'Hala Ayman', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2025-07-14', rate: 1.25, seniorFrom: '2026-07-01', usedDays: 12, casualUsedDays: 0, metrics: { attendancePct: '90.0%', adherencePct: '99%', absentDays: 2, offDays: 7, attendedDays: 18, upl: 2, latenessCount: 15, latenessMinutes: 76, earlyLeaveCount: 1, lostMinutes: 169 } },
-        { empId: '476', name: 'Hassan Khallaf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2022-03-07', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 9, attendedDays: 18, latenessCount: 7, latenessMinutes: 78, earlyLeaveCount: 1 } },
-        { empId: '882', name: 'Ibrahem Mohamed Mosbah', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 4, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19, earlyLeaveCount: 1 } },
-        { empId: '909', name: 'Khaled Ahmed Abbas', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '89.5%', absentDays: 2, offDays: 7, attendedDays: 17, upl: 2 } },
-        { empId: '174', name: 'Mohab Magdy', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2021-04-05', rate: 1.75, usedDays: 10, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 16, an: 3, earlyLeaveCount: 1 } },
-        { empId: '889', name: 'Mohamed Faheem', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 1, casualUsedDays: 0, metrics: { adherencePct: '97%', offDays: 8, attendedDays: 18, an: 1, latenessCount: 7, latenessMinutes: 329 } },
-        { empId: '912', name: 'Mohamed Shebl', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '878', name: 'Mostafa Ashraf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-07-06', rate: 1.25, seniorFrom: '2027-07-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 13, an: 5, latenessCount: 1, latenessMinutes: 5, earlyLeaveCount: 1 } },
-        { empId: '865', name: 'Mostafa Mohamed Hosny', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 6, casualUsedDays: 0, metrics: { attendancePct: '90.9%', absentDays: 1, offDays: 6, attendedDays: 10, sk: 1, an: 10, earlyLeaveCount: 1 } },
-        { empId: '523', name: 'Nada Ashraf', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2022-07-25', rate: 1.75, usedDays: 18, casualUsedDays: 0, metrics: { attendancePct: '94.4%', adherencePct: '99%', absentDays: 1, offDays: 9, attendedDays: 17, cl: 1, latenessCount: 11, latenessMinutes: 80, earlyLeaveCount: 1 } },
-        { empId: '913', name: 'Noureldin Mahmoud Hassan', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '873', name: 'Salma Atef', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 4, casualUsedDays: 0, metrics: { attendancePct: '95.0%', adherencePct: '99%', absentDays: 1, offDays: 7, attendedDays: 19, upl: 1, latenessCount: 9, latenessMinutes: 60 } },
-        { empId: '869', name: 'Stephan Radu Onose', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2026-05-04', rate: 1.25, seniorFrom: '2027-05-01', usedDays: 5, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 18, an: 1, latenessCount: 2, latenessMinutes: 10, earlyLeaveCount: 1 } },
-        { empId: '903', name: 'Yussif Zayed', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20, earlyLeaveCount: 1 } },
-        { empId: '915', name: 'Ahmed Abbas', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '906', name: 'Howida Mattar', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '907', name: 'Rowan Ashour', lob: 'Wins', supervisor: 'Ahmed El Sawy', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '88.9%', absentDays: 2, offDays: 9, attendedDays: 16, upl: 2 } },
-        { empId: '902', name: 'Ruben Joseph', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '917', name: 'Tarneem Elnaggar', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '84.2%', adherencePct: '99%', absentDays: 3, offDays: 7, attendedDays: 16, upl: 3, earlyLeaveCount: 1, earlyLeaveLostHours: 60 } },
-        { empId: '910', name: 'Abdelrahman Amr', lob: 'MX', supervisor: 'Lina Hesham', joiningDate: '2026-09-28', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '95.0%', absentDays: 1, offDays: 7, attendedDays: 19, upl: 1 } },
-        { empId: '920', name: 'Youssef Mohamed gamel', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { attendancePct: '87.5%', absentDays: 1, offDays: 3, attendedDays: 7, upl: 1 } },
-        { empId: '921', name: 'Abdelrahman Mostafa', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-15', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 2 } },
-        { empId: '918', name: 'Ahmed Ali', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
-        { empId: '919', name: 'Dana Khalifa', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-10', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 3 } },
-        { empId: '923', name: 'Hassan Magdy Hassan', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-10', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 1, attendedDays: 5 } },
-        { empId: '905', name: 'Mai Sobea', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
-        { empId: '911', name: 'Shahd Hussein', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 7 } },
-        { empId: '904', name: 'Yara farid', lob: 'New Hire', supervisor: 'Lina Hesham', joiningDate: '2026-10-01', rate: 1.25, seniorFrom: '2027-10-01', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 3, attendedDays: 6 } },
-        { empId: '234', name: 'Khaled El Sabban', lob: 'Operation Manager', supervisor: 'Nancy Elsharony', joiningDate: '2021-06-23', rate: 2.5, role: 'admin', usedDays: 10, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '832', name: 'Ahmed Abdelghany', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2024-08-05', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { attendancePct: '95.0%', adherencePct: '99%', absentDays: 1, offDays: 7, attendedDays: 19, cl: 1, latenessCount: 1, latenessMinutes: 63 } },
-        { empId: '705', name: 'Fatma Mohammed', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2022-11-21', rate: 1.75, usedDays: 11, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 8, an: 12, latenessCount: 3, latenessMinutes: 63 } },
-        { empId: '816', name: 'Hagar Alaa', lob: 'QA', supervisor: 'Heba El Sobky', joiningDate: '2024-04-29', rate: 1.75, usedDays: 16, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 20, latenessCount: 2, latenessMinutes: 79 } },
-        { empId: '194', name: 'Heba El Sobky', lob: 'QA Lead', supervisor: 'Nancy Elsharony', joiningDate: '2021-06-21', rate: 1.75, usedDays: 13, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 18, an: 2 } },
-        { empId: '891', name: 'Muhra Khaled', lob: 'Real-Time Analyst', supervisor: 'Mohamed Halim', joiningDate: '2026-09-14', rate: 1.25, seniorFrom: '2027-09-01', role: 'admin', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '901', name: 'Mohra Khaled', lob: 'Real-Time Analyst', supervisor: 'Mohamed Halim', joiningDate: '2026-09-14', rate: 1.25, seniorFrom: '2027-09-01', role: 'admin', usedDays: 0, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '900', name: 'Menna Yasser', lob: 'MX', supervisor: 'Marwa Ahmed', joiningDate: '2021-09-06', rate: 1.75, usedDays: 0, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '531', name: 'Ariath Piol', lob: 'Social Media', supervisor: 'Lina Hesham', joiningDate: '2022-07-25', rate: 1.75, usedDays: 8, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '530', name: 'Job James', lob: 'Social Media', supervisor: 'Lina Hesham', joiningDate: '2022-07-25', rate: 1.75, usedDays: 3, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 19 } },
-        { empId: '224', name: 'Lina Hesham', lob: 'Social Media', supervisor: 'Mohamed Mounir', joiningDate: '2024-06-03', rate: 1.75, usedDays: 8, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 18, an: 2 } },
-        { empId: '805', name: 'Rima Khaled', lob: 'T2/Cancellation', supervisor: 'Ahmed El Sawy', joiningDate: '2023-11-13', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { attendancePct: '77.8%', adherencePct: '97%', absentDays: 4, offDays: 9, attendedDays: 14, sk: 4, latenessCount: 6, latenessMinutes: 207, earlyLeaveCount: 1 } },
-        { empId: '467', name: 'Emad Mohamed', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2021-11-15', rate: 1.75, usedDays: 18, casualUsedDays: 0, metrics: { attendancePct: '75.0%', adherencePct: '99%', absentDays: 5, offDays: 7, attendedDays: 15, cl: 1, upl: 4, latenessCount: 5, latenessMinutes: 51 } },
-        { empId: '808', name: 'Noha Radwan', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2023-11-13', rate: 1.75, usedDays: 11, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 17, an: 3, latenessCount: 5, latenessMinutes: 18 } },
-        { empId: '792', name: 'Rashad Mohamed', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2023-03-13', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 8, attendedDays: 18, an: 1, latenessCount: 2, latenessMinutes: 2 } },
-        { empId: '861', name: 'Shahd Emad', lob: 'T2/Mentor', supervisor: 'Mohamed Mounir', joiningDate: '2025-08-11', rate: 1.25, seniorFrom: '2026-08-01', usedDays: 20, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18, latenessCount: 2, latenessMinutes: 4 } },
-        { empId: '209', name: 'Ahmed Mahmoud', lob: 'T2/Tech', supervisor: 'Khaled El Sabban', joiningDate: '2021-06-21', rate: 1.75, usedDays: 7, casualUsedDays: 0, metrics: { adherencePct: '99%', offDays: 7, attendedDays: 17, an: 3, latenessCount: 3, latenessMinutes: 76 } },
-        { empId: '787', name: 'Khaled ahmed mohamed yousof', lob: 'T2/Tech', supervisor: 'Khaled El Sabban', joiningDate: '2023-03-13', rate: 1.75, usedDays: 14, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20, latenessCount: 3, latenessMinutes: 25 } },
-        { empId: '218', name: 'Ahmed Elsawy', lob: 'Team Lead', supervisor: 'Khaled El Sabban', joiningDate: '2021-06-21', rate: 1.75, usedDays: 7, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '212', name: 'Marwa Ahmed', lob: 'Team Lead', supervisor: 'Khaled El Sabban', joiningDate: '2021-06-21', rate: 1.75, usedDays: 11, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '180', name: 'Mohamed Mounir AbdMagid', lob: 'Team Lead-Change Integration Manager', supervisor: 'Nancy Elsharony', joiningDate: '2021-04-05', rate: 1.75, usedDays: 9, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '401', name: 'Mohamed Halim', lob: 'Workforce Manager', supervisor: 'Nancy Elsharony', joiningDate: '2021-09-01', rate: 1.75, role: 'admin', email: 'halim@tempo.fit', usedDays: 14, casualUsedDays: 0, metrics: { offDays: 7, attendedDays: 20 } },
-        { empId: '522', name: 'Mostafa Adel', lob: 'Workfroce Analyst', supervisor: 'Mohamed Halim', joiningDate: '2022-07-25', rate: 1.75, role: 'admin', email: 'mostafa.adel@tempo.fit', usedDays: 10, casualUsedDays: 0, metrics: { offDays: 9, attendedDays: 18 } }
-      ];
+                    {
+                          "empId": "868",
+                          "name": "Abderrahman Fathy",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2026-05-04",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-05-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "100.0%",
+                                "adherencePct": "99%",
+                                "utilizationPct": "100.0%",
+                                "offDays": 8,
+                                "attendedDays": 19,
+                                "latenessCount": 9,
+                                "latenessMinutes": 138
+                          },
+                          "email": "abdelrahman.fathy@tempo.fit"
+                    },
+                    {
+                          "empId": "915",
+                          "name": "Ahmed Keshk",
+                          "lob": "MX",
+                          "supervisor": "Lina Hesham",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "ahmed.keshk@tempo.fit"
+                    },
+                    {
+                          "empId": "755",
+                          "name": "Aida Clement",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2023-02-06",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "100.0%",
+                                "adherencePct": "99%",
+                                "offDays": 6,
+                                "attendedDays": 18,
+                                "an": 3,
+                                "latenessCount": 7,
+                                "latenessMinutes": 52,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "aida.clement@tempo.fit"
+                    },
+                    {
+                          "empId": "922",
+                          "name": "Alaa Mousa",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "83.3%",
+                                "adherencePct": "99%",
+                                "absentDays": 3,
+                                "offDays": 9,
+                                "attendedDays": 15,
+                                "upl": 3,
+                                "latenessCount": 1,
+                                "latenessMinutes": 93
+                          },
+                          "email": "alaa.mousa@tempo.fit"
+                    },
+                    {
+                          "empId": "880",
+                          "name": "Ammar Ahmed",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2026-07-06",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-07-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "94.7%",
+                                "adherencePct": "99%",
+                                "absentDays": 1,
+                                "offDays": 8,
+                                "attendedDays": 18,
+                                "upl": 1,
+                                "latenessCount": 6,
+                                "latenessMinutes": 58,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "ammar.ahmed@tempo.fit"
+                    },
+                    {
+                          "empId": "908",
+                          "name": "Amr El Torgman",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "88.9%",
+                                "absentDays": 2,
+                                "offDays": 9,
+                                "attendedDays": 16,
+                                "upl": 2
+                          },
+                          "email": "amr.eltorgman@tempo.fit"
+                    },
+                    {
+                          "empId": "876",
+                          "name": "Andrew Osama Khalil",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2026-06-08",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-06-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 9,
+                                "attendedDays": 18,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "andrew.khalil@tempo.fit"
+                    },
+                    {
+                          "empId": "850",
+                          "name": "Ashraf Essam",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2025-01-20",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 14,
+                                "an": 5,
+                                "latenessCount": 3,
+                                "latenessMinutes": 3
+                          },
+                          "email": "ashraf.essam@tempo.fit"
+                    },
+                    {
+                          "empId": "851",
+                          "name": "Hala Ayman",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2025-07-14",
+                          "rate": 1.25,
+                          "seniorFrom": "2026-07-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "90.0%",
+                                "adherencePct": "99%",
+                                "absentDays": 2,
+                                "offDays": 7,
+                                "attendedDays": 18,
+                                "upl": 2,
+                                "latenessCount": 15,
+                                "latenessMinutes": 76,
+                                "earlyLeaveCount": 1,
+                                "lostMinutes": 169
+                          },
+                          "email": "hala.ayman@tempo.fit"
+                    },
+                    {
+                          "empId": "476",
+                          "name": "Hassan Khallaf",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2022-03-07",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "adherencePct": "99%",
+                                "offDays": 9,
+                                "attendedDays": 18,
+                                "latenessCount": 7,
+                                "latenessMinutes": 78,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "hassan@tempo.fit"
+                    },
+                    {
+                          "empId": "882",
+                          "name": "Ibrahem Mohamed Mosbah",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2026-07-06",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-07-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 19,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "ibrahe.mosbah@tempo.fit"
+                    },
+                    {
+                          "empId": "174",
+                          "name": "Mohab Magdy",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2021-04-05",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 16,
+                                "an": 3,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "mohab.magdy@tempo.fit"
+                    },
+                    {
+                          "empId": "889",
+                          "name": "Mohamed Faheem",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2026-07-06",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-07-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "adherencePct": "97%",
+                                "offDays": 8,
+                                "attendedDays": 18,
+                                "an": 1,
+                                "latenessCount": 7,
+                                "latenessMinutes": 329
+                          },
+                          "email": "mohamed.faheem@tempo.fit"
+                    },
+                    {
+                          "empId": "913",
+                          "name": "Mohamed Shebl",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "mohamed.shebl@tempo.fit"
+                    },
+                    {
+                          "empId": "878",
+                          "name": "Mostafa Ashraf",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2026-07-06",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-07-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 9,
+                                "attendedDays": 13,
+                                "an": 5,
+                                "latenessCount": 1,
+                                "latenessMinutes": 5,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "mostafa.abdelrahim@tempo.fit"
+                    },
+                    {
+                          "empId": "865",
+                          "name": "Mostafa Mohamed Hosny",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2026-05-04",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-05-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "90.9%",
+                                "absentDays": 1,
+                                "offDays": 6,
+                                "attendedDays": 10,
+                                "sk": 1,
+                                "an": 10,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "mostafa.hosny@tempo.fit"
+                    },
+                    {
+                          "empId": "523",
+                          "name": "Nada Ashraf",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2022-07-25",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "94.4%",
+                                "adherencePct": "99%",
+                                "absentDays": 1,
+                                "offDays": 9,
+                                "attendedDays": 17,
+                                "cl": 1,
+                                "latenessCount": 11,
+                                "latenessMinutes": 80,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "nada.ashraf@tempo.fit"
+                    },
+                    {
+                          "empId": "914",
+                          "name": "Noureldin Mahmoud Hassan",
+                          "lob": "MX",
+                          "supervisor": "Lina Hesham",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 19
+                          },
+                          "email": "noureldin.hassan@tempo.fit"
+                    },
+                    {
+                          "empId": "873",
+                          "name": "Salma Atef",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2026-05-04",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-05-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "95.0%",
+                                "adherencePct": "99%",
+                                "absentDays": 1,
+                                "offDays": 7,
+                                "attendedDays": 19,
+                                "upl": 1,
+                                "latenessCount": 9,
+                                "latenessMinutes": 60
+                          },
+                          "email": "salma.atef@tempo.fit"
+                    },
+                    {
+                          "empId": "869",
+                          "name": "Stephan Radu Onose",
+                          "lob": "MX",
+                          "supervisor": "Marwa Ahmed",
+                          "joiningDate": "2026-05-04",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-05-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 18,
+                                "an": 1,
+                                "latenessCount": 2,
+                                "latenessMinutes": 10,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "stephan.radu@tempo.fit"
+                    },
+                    {
+                          "empId": "903",
+                          "name": "Yussif Zayed",
+                          "lob": "MX",
+                          "supervisor": "Lina Hesham",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "yussif.zayed@tempo.fit"
+                    },
+                    {
+                          "empId": "918",
+                          "name": "Ahmed Abbas",
+                          "lob": "MX",
+                          "supervisor": "Lina Hesham",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "ahmed.abbas@tempo.fit"
+                    },
+                    {
+                          "empId": "906",
+                          "name": "Howida Mattar",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 19
+                          },
+                          "email": "howida.mattar@tempo.fit"
+                    },
+                    {
+                          "empId": "907",
+                          "name": "Rowan Ashour",
+                          "lob": "Wins",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "88.9%",
+                                "absentDays": 2,
+                                "offDays": 9,
+                                "attendedDays": 16,
+                                "upl": 2
+                          },
+                          "email": "rowan.ashour@tempo.fit"
+                    },
+                    {
+                          "empId": "902",
+                          "name": "Ruben Joseph",
+                          "lob": "MX",
+                          "supervisor": "Lina Hesham",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "ruben.joseph@tempo.fit"
+                    },
+                    {
+                          "empId": "910",
+                          "name": "Abdelrahman Amr",
+                          "lob": "MX",
+                          "supervisor": "Lina Hesham",
+                          "joiningDate": "2026-09-28",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-10-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "95.0%",
+                                "absentDays": 1,
+                                "offDays": 7,
+                                "attendedDays": 19,
+                                "upl": 1
+                          },
+                          "email": "abdelrahman.amr@tempo.fit"
+                    },
+                    {
+                          "empId": "234",
+                          "name": "Khaled El Sabban",
+                          "lob": "Operation Manager",
+                          "supervisor": "Nancy Elsharony",
+                          "joiningDate": "2021-06-23",
+                          "rate": 2.5,
+                          "role": "admin",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "khaledsabban@tempo.fit"
+                    },
+                    {
+                          "empId": "832",
+                          "name": "Ahmed Abdelghany",
+                          "lob": "QA",
+                          "supervisor": "Heba El Sobky",
+                          "joiningDate": "2024-08-05",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "95.0%",
+                                "adherencePct": "99%",
+                                "absentDays": 1,
+                                "offDays": 7,
+                                "attendedDays": 19,
+                                "cl": 1,
+                                "latenessCount": 1,
+                                "latenessMinutes": 63
+                          },
+                          "email": "ahmed.abdelghany@tempo.fit"
+                    },
+                    {
+                          "empId": "705",
+                          "name": "Fatma Mohammed",
+                          "lob": "QA",
+                          "supervisor": "Heba El Sobky",
+                          "joiningDate": "2022-11-21",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "adherencePct": "99%",
+                                "offDays": 7,
+                                "attendedDays": 8,
+                                "an": 12,
+                                "latenessCount": 3,
+                                "latenessMinutes": 63
+                          },
+                          "email": "fatma.mohammad@tempo.fit"
+                    },
+                    {
+                          "empId": "816",
+                          "name": "Hagar Alaa",
+                          "lob": "QA",
+                          "supervisor": "Heba El Sobky",
+                          "joiningDate": "2024-04-29",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "adherencePct": "99%",
+                                "offDays": 7,
+                                "attendedDays": 20,
+                                "latenessCount": 2,
+                                "latenessMinutes": 79
+                          },
+                          "email": "hagar.alaa@tempo.fit"
+                    },
+                    {
+                          "empId": "891",
+                          "name": "Muhra Khaled",
+                          "lob": "Real-Time Analyst",
+                          "supervisor": "Mohamed Halim",
+                          "joiningDate": "2026-09-14",
+                          "rate": 1.25,
+                          "seniorFrom": "2027-09-01",
+                          "role": "admin",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "Mohra.khaled@tempo.fit"
+                    },
+                    {
+                          "empId": "531",
+                          "name": "Ariath Piol",
+                          "lob": "Social Media",
+                          "supervisor": "Lina Hesham",
+                          "joiningDate": "2022-07-25",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 19
+                          },
+                          "email": "ariath.piol@tempo.fit"
+                    },
+                    {
+                          "empId": "530",
+                          "name": "Job James",
+                          "lob": "Social Media",
+                          "supervisor": "Lina Hesham",
+                          "joiningDate": "2022-07-25",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 19
+                          },
+                          "email": "job.james@tempo.fit"
+                    },
+                    {
+                          "empId": "224",
+                          "name": "Lina Hesham",
+                          "lob": "Social Media",
+                          "supervisor": "Mohamed Mounir",
+                          "joiningDate": "2024-06-03",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 18,
+                                "an": 2
+                          },
+                          "email": "linahesham@tempo.fit"
+                    },
+                    {
+                          "empId": "805",
+                          "name": "Rima Khaled",
+                          "lob": "T2/Cancellation",
+                          "supervisor": "Ahmed El Sawy",
+                          "joiningDate": "2023-11-13",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "77.8%",
+                                "adherencePct": "97%",
+                                "absentDays": 4,
+                                "offDays": 9,
+                                "attendedDays": 14,
+                                "sk": 4,
+                                "latenessCount": 6,
+                                "latenessMinutes": 207,
+                                "earlyLeaveCount": 1
+                          },
+                          "email": "rima.khaled@tempo.fit"
+                    },
+                    {
+                          "empId": "467",
+                          "name": "Emad Mohamed",
+                          "lob": "T2/Mentor",
+                          "supervisor": "Mohamed Mounir",
+                          "joiningDate": "2021-11-15",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "attendancePct": "75.0%",
+                                "adherencePct": "99%",
+                                "absentDays": 5,
+                                "offDays": 7,
+                                "attendedDays": 15,
+                                "cl": 1,
+                                "upl": 4,
+                                "latenessCount": 5,
+                                "latenessMinutes": 51
+                          },
+                          "email": "emad.mohamed@tempo.fit"
+                    },
+                    {
+                          "empId": "808",
+                          "name": "Noha Radwan",
+                          "lob": "T2/Mentor",
+                          "supervisor": "Mohamed Mounir",
+                          "joiningDate": "2023-11-13",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 17,
+                                "an": 3,
+                                "latenessCount": 5,
+                                "latenessMinutes": 18
+                          },
+                          "email": "noha.radwan@tempo.fit"
+                    },
+                    {
+                          "empId": "792",
+                          "name": "Rashad Mohamed",
+                          "lob": "T2/Mentor",
+                          "supervisor": "Mohamed Mounir",
+                          "joiningDate": "2023-03-13",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 8,
+                                "attendedDays": 18,
+                                "an": 1,
+                                "latenessCount": 2,
+                                "latenessMinutes": 2
+                          },
+                          "email": "rashad.mohamed@tempo.fit"
+                    },
+                    {
+                          "empId": "861",
+                          "name": "Shahd Emad",
+                          "lob": "T2/Mentor",
+                          "supervisor": "Mohamed Mounir",
+                          "joiningDate": "2025-08-11",
+                          "rate": 1.25,
+                          "seniorFrom": "2026-08-01",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 9,
+                                "attendedDays": 18,
+                                "latenessCount": 2,
+                                "latenessMinutes": 4
+                          },
+                          "email": "shahd.emad@tempo.fit"
+                    },
+                    {
+                          "empId": "209",
+                          "name": "Ahmed Mahmoud",
+                          "lob": "T2/Tech",
+                          "supervisor": "Khaled El Sabban",
+                          "joiningDate": "2021-06-21",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "adherencePct": "99%",
+                                "offDays": 7,
+                                "attendedDays": 17,
+                                "an": 3,
+                                "latenessCount": 3,
+                                "latenessMinutes": 76
+                          },
+                          "email": "ahmed.mahmoud@tempo.fit"
+                    },
+                    {
+                          "empId": "787",
+                          "name": "Khaled ahmed mohamed yousof",
+                          "lob": "T2/Tech",
+                          "supervisor": "Khaled El Sabban",
+                          "joiningDate": "2023-03-13",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20,
+                                "latenessCount": 3,
+                                "latenessMinutes": 25
+                          },
+                          "email": "khaled.ahmed@tempo.fit"
+                    },
+                    {
+                          "empId": "218",
+                          "name": "Ahmed Elsawy",
+                          "lob": "Team Lead",
+                          "supervisor": "Khaled El Sabban",
+                          "joiningDate": "2021-06-21",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "ahmed.elsawy@tempo.fit"
+                    },
+                    {
+                          "empId": "212",
+                          "name": "Marwa Ahmed",
+                          "lob": "Team Lead",
+                          "supervisor": "Khaled El Sabban",
+                          "joiningDate": "2021-06-21",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "marwa.ahmed@tempo.fit"
+                    },
+                    {
+                          "empId": "180",
+                          "name": "Mohamed Mounir AbdMagid",
+                          "lob": "Team Lead-Change Integration Manager",
+                          "supervisor": "Nancy Elsharony",
+                          "joiningDate": "2021-04-05",
+                          "rate": 1.75,
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          },
+                          "email": "mohamed.abdelmagid@tempo.fit"
+                    },
+                    {
+                          "empId": "401",
+                          "name": "Mohamed Halim",
+                          "lob": "Workforce Manager",
+                          "supervisor": "Nancy Elsharony",
+                          "joiningDate": "2021-09-01",
+                          "rate": 1.75,
+                          "role": "admin",
+                          "email": "halim@tempo.fit",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 7,
+                                "attendedDays": 20
+                          }
+                    },
+                    {
+                          "empId": "522",
+                          "name": "Mostafa Adel",
+                          "lob": "Workfroce Analyst",
+                          "supervisor": "Mohamed Halim",
+                          "joiningDate": "2022-07-25",
+                          "rate": 1.75,
+                          "role": "admin",
+                          "email": "mostafa.adel@tempo.fit",
+                          "usedDays": 0,
+                          "casualUsedDays": 0,
+                          "metrics": {
+                                "offDays": 9,
+                                "attendedDays": 18
+                          }
+                    }
+              ];
 
       return rawRoster.map(item => {
         const cleanSlug = item.name.toLowerCase().trim().replace(/\s+/g, '.');
@@ -1849,6 +2659,8 @@
     }
 
     const CANONICAL_BY_EMP_ID = Object.fromEntries(getDefaultAgents().map(a => [String(a.empId), a]));
+    const normalizeAgentName = value => { const key = String(value || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return key === 'abdelrahmanfathy' ? 'abderrahmanfathy' : key; };
+    const CANONICAL_BY_NAME = Object.fromEntries(getDefaultAgents().map(a => [normalizeAgentName(a.name), a]));
 
     let agents = getDefaultAgents();
     let leaveRequests = [];
@@ -1857,11 +2669,13 @@
     let adminPreviewAgentId = null;
     let leaderInspectedAgentId = null;
     let activeEmployeeTab = 'metric';
-    let currentDatePreset = 'today';
-    let currentEmpDatePreset = 'today';
+    // The default follows the current 2027 accrual milestone automatically.
+    // Before 2027 it stays on 01 Jan 2027; from February onward it advances
+    // only on the first day of each month. A manually selected month is pinned.
+    let currentDatePreset = 'currentCycle';
+    let currentEmpDatePreset = 'currentCycle';
     let selectedCycle2027Month = '2027-01-01';
     let selectedEmpCycle2027Month = '2027-01-01';
-    let analyticsYear = 2026;
     let isSheetSyncInFlight = false;
     let autoSyncIntervalId = null;
     let pendingRequestAttachments = { leave: null, pref: null };
@@ -1874,13 +2688,20 @@
       autoSyncEnabled: true
     };
 
+    function getCurrentCycle2027Date() {
+      const today = getLiveToday();
+      const start = new Date(2027, 0, 1);
+      const end = new Date(2027, 11, 31);
+      if (today < start) return '2027-01-01';
+      if (today > end) return '2027-12-01';
+      return `2027-${String(today.getMonth() + 1).padStart(2, '0')}-01`;
+    }
+
     function getReferenceDate(presetOverride = null, month2027Override = null) {
       const p = presetOverride || currentDatePreset;
-      const today = getLiveToday();
-      if (p === 'today') return today;
-      if (p === 'yearend') return new Date(2026, 11, 31);
+      if (p === 'currentCycle') return parseLocalDate(getCurrentCycle2027Date());
       if (p === 'cycle2027') return parseLocalDate(month2027Override || selectedCycle2027Month);
-      return today;
+      return new Date(2027, 0, 1);
     }
 
     function getFirstAccrualPayoutDate(joinDate) {
@@ -1893,114 +2714,79 @@
       return new Date(joinDate.getFullYear(), joinDate.getMonth() + 1, 1);
     }
 
-    function getRateForMilestone(agent, milestoneDate) {
-      if (agent.seniorFrom) {
-        const sDate = parseLocalDate(agent.seniorFrom);
-        if (milestoneDate >= sDate) return 1.75;
+    function toLocalDateInputValue(date) {
+      if (!date) return '';
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getSeniorRateStartDate(agent) {
+      if (agent.joiningDate) {
+        const joinDate = parseLocalDate(agent.joiningDate);
+        const anniversary = new Date(joinDate.getFullYear() + 1, joinDate.getMonth(), joinDate.getDate());
+        // The 1.75 rate begins on the first monthly payout on or after the
+        // actual one-year anniversary. If the anniversary is not on day 1,
+        // the next month's payout is the first eligible one.
+        return anniversary.getDate() === 1
+          ? new Date(anniversary.getFullYear(), anniversary.getMonth(), 1)
+          : new Date(anniversary.getFullYear(), anniversary.getMonth() + 1, 1);
       }
+      return agent.seniorFrom ? parseLocalDate(agent.seniorFrom) : null;
+    }
+
+    function getRateForMilestone(agent, milestoneDate) {
+      if (Number(agent.rate || 1.25) >= 1.75) return Number(agent.rate || 1.75);
+      const sDate = getSeniorRateStartDate(agent);
+      if (sDate && milestoneDate >= sDate) return 1.75;
       return Number(agent.rate || 1.25);
     }
 
-    function calculate2026Only(agent, refDate) {
+    function calculateAgentLeave(agent, refDate) {
       const joinDate = parseLocalDate(agent.joiningDate);
       const firstPayout = getFirstAccrualPayoutDate(joinDate);
-      const cycleEnd2026 = new Date(2026, 11, 31);
-      const effectiveEnd = refDate > cycleEnd2026 ? cycleEnd2026 : refDate;
+      const cycleStart = new Date(2027, 0, 1);
+      const cycleEnd = new Date(2028, 0, 1);
+      const effectiveEnd = refDate < cycleStart ? cycleStart : (refDate > cycleEnd ? cycleEnd : refDate);
       let accrued = 0;
       const schedule = [];
 
-      const milestones2026 = [];
-      for (let m = 1; m <= 11; m++) milestones2026.push(new Date(2026, m, 1));
-      milestones2026.push(new Date(2026, 11, 31));
-
-      for (const mDate of milestones2026) {
-        if (mDate < firstPayout || mDate > effectiveEnd) continue;
-        const r = getRateForMilestone(agent, mDate);
-        accrued += r;
+      // 2027 opening balance is zero on 01 Jan. Accrual begins on 01 Feb.
+      // The final EOY column is 01 Jan 2028 and includes that month's payout.
+      for (let month = 1; month <= 12; month++) {
+        const milestone = new Date(2027, month, 1);
+        if (milestone < firstPayout || milestone > effectiveEnd) continue;
+        const rate = getRateForMilestone(agent, milestone);
+        accrued += rate;
         schedule.push({
-          label: mDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }),
-          rate: r,
+          label: milestone.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }),
+          rate,
           cumulativeAccrued: accrued
         });
       }
 
-      // Deserved 2026 rounds to whole days on Today (01 Dec 2026) & 2026 EOY to match company policy:
-      // 2.5/mo -> 28, 1.75/mo -> 19, 14-Jul-25 -> 17, 04-May-26 -> 9, 08-Jun-26 -> 8, 06-Jul-26 -> 6, 14-Sep-26 -> 4, 28-Sep-26 -> 3
-      const deserved2026 = Math.round(accrued);
-      if (schedule.length > 0 && deserved2026 !== accrued) {
-        schedule[schedule.length - 1].cumulativeAccrued = deserved2026;
-      }
+      // Monthly uploads are keyed by the month the leave was taken.
+      // Usage is deducted on the 1st of the following month, never earlier.
+      const usageByMonth = agent.monthlyLeaveUsage2027 || {};
+      let uploadedAnnual = 0;
+      let uploadedCasual = 0;
+      Object.entries(usageByMonth).forEach(([leaveMonth, usage]) => {
+        const [year, month] = leaveMonth.split('-').map(Number);
+        if (year !== 2027 || !month) return;
+        const deductionDate = new Date(2027, month, 1);
+        if (deductionDate <= effectiveEnd) {
+          uploadedAnnual += Number(usage?.annual || 0);
+          uploadedCasual += Number(usage?.casual || 0);
+        }
+      });
 
-      const octBaselineAnnual = Number(agent.usedDays || 0);
-      const octBaselineCasual = Number(agent.casualUsedDays || 0);
-      const liveNovAnnual = Number(agent.monthlyAnnualTaken ?? agent.metrics?.an ?? 0);
-      const liveNovCasual = Number(agent.monthlyCasualTaken ?? agent.metrics?.cl ?? 0);
-
-      const totalAnnual = octBaselineAnnual + liveNovAnnual;
-      const totalCasual = octBaselineCasual + liveNovCasual;
+      const totalAnnual = Number(agent.usedDays2027 || 0) + uploadedAnnual;
+      const totalCasual = Number(agent.casualUsedDays2027 || 0) + uploadedCasual;
       const totalUsed = totalAnnual + totalCasual;
-      const availableBalance = deserved2026 - totalUsed;
+      const availableBalance = accrued - totalUsed;
 
-      return {
-        accrued: deserved2026,
-        octBaselineAnnual,
-        octBaselineCasual,
-        liveNovAnnual,
-        liveNovCasual,
-        totalAnnual,
-        totalCasual,
-        totalUsed,
-        availableBalance,
-        carryoverFrom2026: 0,
-        schedule
-      };
-    }
-
-    function get2026NegativeCarryover(agent) {
-      const end2026 = calculate2026Only(agent, new Date(2026, 11, 31));
-      return end2026.availableBalance < 0 ? Math.abs(end2026.availableBalance) : 0;
-    }
-
-    function calculateAgentLeave(agent, refDate) {
-      if (refDate <= new Date(2026, 11, 31)) {
-        return calculate2026Only(agent, refDate);
-      }
-
-      const carryoverDeficit = get2026NegativeCarryover(agent);
-      const joinDate = parseLocalDate(agent.joiningDate);
-      const firstPayout = getFirstAccrualPayoutDate(joinDate);
-      let accrued2027 = 0;
-      const schedule = [];
-
-      const milestones2027 = [];
-      for (let m = 1; m <= 11; m++) milestones2027.push(new Date(2027, m, 1));
-      milestones2027.push(new Date(2028, 0, 1));
-
-      for (const mDate of milestones2027) {
-        if (mDate < firstPayout || mDate > refDate) continue;
-        const r = getRateForMilestone(agent, mDate);
-        accrued2027 += r;
-        schedule.push({
-          label: mDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }),
-          rate: r,
-          cumulativeAccrued: accrued2027
-        });
-      }
-
-      const totalAnnual2027 = Number(agent.usedDays2027 || 0);
-      const totalCasual2027 = Number(agent.casualUsedDays2027 || 0);
-      const totalUsed = totalAnnual2027 + totalCasual2027 + carryoverDeficit;
-      const availableBalance = accrued2027 - totalUsed;
-
-      return {
-        accrued: accrued2027,
-        totalAnnual: totalAnnual2027,
-        totalCasual: totalCasual2027,
-        totalUsed,
-        availableBalance,
-        carryoverFrom2026: carryoverDeficit,
-        schedule
-      };
+      return { accrued, totalAnnual, totalCasual, totalUsed, availableBalance, carryoverFrom2026: 0, schedule };
     }
 
     // =========================================================================
@@ -2019,6 +2805,18 @@
       } catch (_) {}
     }
 
+    function is2026AnnualOrCasualLeaveRequest(request) {
+      if (!request || request.category !== 'leave') return false;
+      const type = String(request.requestType || request.leaveType || '').toLowerCase();
+      if (!type.includes('annual') && !type.includes('casual')) return false;
+      const dates = [request.startDate, request.endDate].filter(Boolean);
+      return dates.some(value => String(value).slice(0, 4) === '2026');
+    }
+
+    function remove2026AnnualAndCasualLeaveRequests(requests) {
+      return (Array.isArray(requests) ? requests : []).filter(r => !is2026AnnualOrCasualLeaveRequest(r));
+    }
+
     function loadAgentsFromLocalFallback() {
       const deletedIds = getDeletedAgentIds();
       agents = getDefaultAgents().filter(a => !deletedIds.has(String(a.empId)));
@@ -2029,7 +2827,7 @@
           if (Array.isArray(parsed) && parsed.length > 0) {
             agents = parsed
               .map(mergeWithCanonicalAgent)
-              .filter(a => !deletedIds.has(String(a.empId)));
+              .filter(a => a && CANONICAL_BY_EMP_ID[String(a.empId)] && !deletedIds.has(String(a.empId)));
           }
         }
         const savedCfg = localStorage.getItem(LOCAL_SHEET_CFG_KEY);
@@ -2039,15 +2837,18 @@
         const savedReqs = localStorage.getItem(LOCAL_REQUESTS_STORAGE_KEY);
         if (savedReqs) {
           const parsedReqs = JSON.parse(savedReqs);
-          if (Array.isArray(parsedReqs)) leaveRequests = parsedReqs;
+          if (Array.isArray(parsedReqs)) leaveRequests = remove2026AnnualAndCasualLeaveRequests(parsedReqs);
         }
       } catch (_) {}
     }
 
     function mergeWithCanonicalAgent(raw) {
-      const empId = String(raw.empId || '').trim();
-      const canon = CANONICAL_BY_EMP_ID[empId];
+      let empId = String(raw.empId || '').trim();
+      let canon = CANONICAL_BY_NAME[normalizeAgentName(raw.name)];
+      if (canon) empId = String(canon.empId);
+      else canon = CANONICAL_BY_EMP_ID[empId];
       if (!canon) {
+        if (CANONICAL_BY_EMP_ID[empId]) return null;
         const sanitizedRate = empId === '234' ? 2.5 : (Number(raw.rate) === 2.5 ? 1.75 : Number(raw.rate || 1.25));
         return { ...raw, rate: sanitizedRate };
       }
@@ -2071,19 +2872,19 @@
         id: `emp_${empId}`,
         empId,
         name: canon.name,
-        email: raw.email || canon.email,
+        email: canon.email || raw.email,
         lob: canon.lob,
         supervisor: canon.supervisor,
         joiningDate: resolvedJoiningDate,
         rate: resolvedRate,
         seniorFrom: resolvedSeniorFrom,
         password: resolvedPassword,
-        usedDays: safeOctAnnual,
-        casualUsedDays: safeOctCasual,
+        usedDays: 0,
+        casualUsedDays: 0,
         usedDays2027: Number(raw.usedDays2027 ?? 0),
         casualUsedDays2027: Number(raw.casualUsedDays2027 ?? 0),
-        monthlyAnnualTaken: Number(raw.monthlyAnnualTaken ?? mergedMetrics.an ?? canon.monthlyAnnualTaken ?? 0),
-        monthlyCasualTaken: Number(raw.monthlyCasualTaken ?? mergedMetrics.cl ?? canon.monthlyCasualTaken ?? 0),
+        monthlyAnnualTaken: 0,
+        monthlyCasualTaken: 0,
         metrics: mergedMetrics
       };
     }
@@ -2113,7 +2914,6 @@
 
     async function initCloudStorage() {
       loadAgentsFromLocalFallback();
-      updateDatePresetButtonLabels();
       setupGoogleSheetAutoSyncLoop();
 
       if (typeof __firebase_config === 'undefined') {
@@ -2150,9 +2950,14 @@
                   .map(a => [String(a.empId), a])
               );
               snap.forEach(d => {
-                const merged = mergeWithCanonicalAgent(d.data());
-                if (merged.empId && !deletedIds.has(String(merged.empId))) {
+                const rawAgent = d.data();
+                const merged = mergeWithCanonicalAgent(rawAgent);
+                if (merged && CANONICAL_BY_EMP_ID[String(merged.empId)] && !deletedIds.has(String(merged.empId))) {
                   byId.set(String(merged.empId), merged);
+                  if (Number(rawAgent.usedDays || 0) !== 0 || Number(rawAgent.casualUsedDays || 0) !== 0) {
+                    // Legacy counters represented the retired 2026 leave cycle.
+                    saveSingleAgentToCloud(merged);
+                  }
                 }
               });
               agents = Array.from(byId.values());
@@ -2171,7 +2976,15 @@
           requestsCol,
           (reqSnap) => {
             const list = [];
-            reqSnap.forEach(d => list.push(d.data()));
+            reqSnap.forEach(d => {
+              const request = { ...d.data(), id: d.data().id || d.id };
+              if (is2026AnnualOrCasualLeaveRequest(request)) {
+                // Remove obsolete 2026 annual/casual leave history from the source collection.
+                deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaveRequests', d.id)).catch(() => {});
+              } else {
+                list.push(request);
+              }
+            });
             list.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
             leaveRequests = list;
             saveRequestsToLocal();
@@ -2842,53 +3655,9 @@
       }
     }
 
-    function updateDatePresetButtonLabels() {
-      const today = getLiveToday();
-      const tLabel = `Today (${formatDateBadge(today)})`;
-
-      const p1 = document.getElementById('preset-today-btn');
-      const ep1 = document.getElementById('emp-preset-today-btn');
-      if (p1) p1.textContent = tLabel;
-      if (ep1) ep1.textContent = tLabel;
-    }
-
-    function setDatePreset(preset) {
-      currentDatePreset = preset;
-      const sel2027 = document.getElementById('cycle2027-month-select');
-      if (sel2027) sel2027.classList.toggle('hidden', preset !== 'cycle2027');
-
-      ['today', 'yearend', 'cycle2027'].forEach(p => {
-        const btn = document.getElementById(`preset-${p}-btn`);
-        if (btn) {
-          btn.className = p === preset
-            ? 'px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white'
-            : 'px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10';
-        }
-      });
-      renderDashboard();
-    }
-
-    function setEmployeeDatePreset(preset) {
-      currentEmpDatePreset = preset;
-      const empSel2027 = document.getElementById('emp-cycle2027-month-select');
-      if (empSel2027) empSel2027.classList.toggle('hidden', preset !== 'cycle2027');
-
-      ['today', 'yearend', 'cycle2027'].forEach(p => {
-        const btn = document.getElementById(`emp-preset-${p}-btn`);
-        if (btn) {
-          btn.className = p === preset
-            ? 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white'
-            : 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10';
-        }
-      });
-      const target = (isAdminInAgentView && adminPreviewAgentId)
-        ? (agents.find(a => a.id === adminPreviewAgentId) || currentSessionUser)
-        : currentSessionUser;
-      if (target) renderEmployeePortal(target);
-    }
-
     function setEmployeeCycle2027Month(val) {
       selectedEmpCycle2027Month = val;
+      currentEmpDatePreset = 'cycle2027';
       const target = (isAdminInAgentView && adminPreviewAgentId)
         ? (agents.find(a => a.id === adminPreviewAgentId) || currentSessionUser)
         : currentSessionUser;
@@ -2897,10 +3666,16 @@
 
     function setCycle2027Month(val) {
       selectedCycle2027Month = val;
+      currentDatePreset = 'cycle2027';
       renderDashboard();
     }
 
     function renderDashboard() {
+      if (currentDatePreset === 'currentCycle') {
+        selectedCycle2027Month = getCurrentCycle2027Date();
+        const monthSelect = document.getElementById('cycle2027-month-select');
+        if (monthSelect) monthSelect.value = selectedCycle2027Month;
+      }
       const refDate = getReferenceDate();
       const query = (document.getElementById('roster-search-input')?.value || '').toLowerCase().trim();
       const lobFilter = document.getElementById('roster-lob-filter')?.value || 'ALL';
@@ -2939,15 +3714,12 @@
 
           const activeRate = getRateForMilestone(agent, refDate);
           const isNeg = calc.availableBalance < 0;
-          const carryoverPill = calc.carryoverFrom2026 > 0
-            ? `<span class="block text-[10px] text-rose-300 font-mono">Includes -${formatNum(calc.carryoverFrom2026)}d 2026 deficit</span>`
-            : '';
+          const carryoverPill = '';
 
-          const is2027View = currentDatePreset === 'cycle2027';
-          const bankedAn = is2027View ? Number(agent.usedDays2027 || 0) : Number(agent.usedDays || 0);
-          const sheetAn = is2027View ? 0 : Number(agent.monthlyAnnualTaken ?? agent.metrics?.an ?? 0);
-          const bankedCl = is2027View ? Number(agent.casualUsedDays2027 || 0) : Number(agent.casualUsedDays || 0);
-          const sheetCl = is2027View ? 0 : Number(agent.monthlyCasualTaken ?? agent.metrics?.cl ?? 0);
+          const bankedAn = Number(agent.usedDays2027 || 0);
+          const sheetAn = 0;
+          const bankedCl = Number(agent.casualUsedDays2027 || 0);
+          const sheetCl = 0;
 
           return `
             <tr class="hover:bg-white/5 transition">
@@ -3013,6 +3785,11 @@
 
     function renderEmployeePortal(user) {
       if (!user) return;
+      if (currentEmpDatePreset === 'currentCycle') {
+        selectedEmpCycle2027Month = getCurrentCycle2027Date();
+        const monthSelect = document.getElementById('emp-cycle2027-month-select');
+        if (monthSelect) monthSelect.value = selectedEmpCycle2027Month;
+      }
       updateLeaderSidebarRosterBox(user);
 
       // Determine whether Team Leader is inspecting a specific direct report's metrics
@@ -3084,9 +3861,7 @@
         ? `Upgrades to 1.75/mo on ${displayUser.seniorFrom}`
         : 'Added every 1st of month';
       document.getElementById('emp-bal-accrued').textContent = formatNum(calc.accrued);
-      document.getElementById('emp-bal-carryover-note').textContent = calc.carryoverFrom2026 > 0
-        ? `2027 Cycle (-${formatNum(calc.carryoverFrom2026)}d 2026 deficit)`
-        : `${refDate.getFullYear()} Accrual Cycle`;
+      document.getElementById('emp-bal-carryover-note').textContent = '2027 Annual Leave Cycle';
       document.getElementById('emp-bal-used').textContent = formatNum(calc.totalUsed);
       document.getElementById('emp-bal-used-breakdown').textContent = `AN: ${formatNum(calc.totalAnnual)} • CL: ${formatNum(calc.totalCasual)}`;
 
@@ -3381,51 +4156,24 @@
       }).join('');
     }
 
-    function setAnalyticsYear(yr) {
-      analyticsYear = yr;
-      document.getElementById('analytics-yr-2026-btn').className = yr === 2026
-        ? 'px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white'
-        : 'px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10';
-      document.getElementById('analytics-yr-2027-btn').className = yr === 2027
-        ? 'px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white'
-        : 'px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-white/5 text-slate-300 border border-white/10';
-      renderAnalyticsPage();
-    }
-
     function renderAnalyticsPage() {
       const thead = document.getElementById('analytics-thead');
       const tbody = document.getElementById('analytics-tbody');
       if (!thead || !tbody) return;
-
-      const months = analyticsYear === 2026
-        ? ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec 1', '31 Dec']
-        : ['Feb 27', 'Mar 27', 'Apr 27', 'May 27', 'Jun 27', 'Jul 27', 'Aug 27', 'Sep 27', 'Oct 27', 'Nov 27', 'Dec 27', 'Jan 28'];
-
+      const months = ['Jan 27', 'Feb 27', 'Mar 27', 'Apr 27', 'May 27', 'Jun 27', 'Jul 27', 'Aug 27', 'Sep 27', 'Oct 27', 'Nov 27', 'Dec 27', 'Jan 28'];
       thead.innerHTML = `
         <tr class="border-b border-white/10 text-[10px] font-semibold uppercase tracking-wider text-slate-400 bg-white/5">
-          <th class="py-2.5 px-3">Agent</th>
-          ${analyticsYear === 2027 ? '<th class="py-2.5 px-1.5 text-right text-rose-300">26 Carry</th>' : ''}
+          <th class="py-2.5 px-3">Agent / Joining Date</th>
           ${months.map(m => `<th class="py-2.5 px-1.5 text-right">${m}</th>`).join('')}
-        </tr>
-      `;
-
+        </tr>`;
       tbody.innerHTML = agents.map(agent => {
-        const deficit2026 = analyticsYear === 2027 ? get2026NegativeCarryover(agent) : 0;
         const cells = months.map((_, idx) => {
-          const d = analyticsYear === 2026
-            ? (idx < 11 ? new Date(2026, idx + 1, 1) : new Date(2026, 11, 31))
-            : (idx < 11 ? new Date(2027, idx + 1, 1) : new Date(2028, 0, 1));
+          const d = idx === 11 ? new Date(2027, 11, 31) : (idx === 12 ? new Date(2028, 0, 1) : new Date(2027, idx, 1));
           const c = calculateAgentLeave(agent, d);
           return `<td class="py-2 px-1.5 text-right font-mono ${c.availableBalance < 0 ? 'text-rose-400' : 'text-emerald-300'}">${formatNum(c.availableBalance)}</td>`;
         }).join('');
-
-        return `
-          <tr class="hover:bg-white/5">
-            <td class="py-2 px-3 font-semibold text-white leading-tight">#${escapeHtml(agent.empId)} ${escapeHtml(agent.name)}</td>
-            ${analyticsYear === 2027 ? `<td class="py-2 px-1.5 text-right font-mono text-rose-400">${deficit2026 > 0 ? `-${formatNum(deficit2026)}` : '0'}</td>` : ''}
-            ${cells}
-          </tr>
-        `;
+        const joiningDateLabel = agent.joiningDate ? formatDateBadge(parseLocalDate(agent.joiningDate)) : 'Not set';
+        return `<tr class="hover:bg-white/5"><td class="py-2 px-3 leading-tight"><div class="font-semibold text-white">#${escapeHtml(agent.empId)} ${escapeHtml(agent.name)}</div><div class="mt-1 text-[10px] font-normal text-slate-400">Joined: ${escapeHtml(joiningDateLabel)}</div></td>${cells}</tr>`;
       }).join('');
     }
 
@@ -4058,7 +4806,7 @@
       document.getElementById('agent-lob').value = agent ? agent.lob : 'MX';
       document.getElementById('agent-name').value = agent ? agent.name : '';
       document.getElementById('agent-supervisor').value = agent ? agent.supervisor : '';
-      document.getElementById('agent-joining-date').value = agent ? agent.joiningDate : '2026-01-01';
+      document.getElementById('agent-joining-date').value = agent ? agent.joiningDate : '2027-01-01';
       const rateSel = document.getElementById('agent-rate');
       if (rateSel) {
         const isSabban = agent && String(agent.empId) === '234';
@@ -4066,9 +4814,9 @@
         if (opt25) opt25.disabled = !isSabban;
         rateSel.value = isSabban ? '2.5' : (agent ? String(Number(agent.rate) === 2.5 ? 1.75 : (agent.rate || 1.25)) : '1.25');
       }
-      document.getElementById('agent-senior-from').value = agent && agent.seniorFrom ? agent.seniorFrom : '';
-      document.getElementById('agent-used-days').value = agent ? agent.usedDays : 0;
-      document.getElementById('agent-casual-days').value = agent ? agent.casualUsedDays : 0;
+      document.getElementById('agent-senior-from').value = agent ? (toLocalDateInputValue(getSeniorRateStartDate(agent)) || '') : '';
+      document.getElementById('agent-used-days').value = agent ? Number(agent.usedDays2027 || 0) : 0;
+      document.getElementById('agent-casual-days').value = agent ? Number(agent.casualUsedDays2027 || 0) : 0;
       document.getElementById('agent-modal')?.classList.remove('hidden');
     }
 
@@ -4087,15 +4835,15 @@
       const rawRate = Number(document.getElementById('agent-rate').value || 1.25);
       const clampedNonSabban = empId !== '234' && rawRate === 2.5;
       const rate = empId === '234' ? 2.5 : (rawRate === 2.5 ? 1.75 : rawRate);
-      const seniorFrom = document.getElementById('agent-senior-from').value || null;
-      const usedDays = Number(document.getElementById('agent-used-days').value || 0);
-      const casualUsedDays = Number(document.getElementById('agent-casual-days').value || 0);
+      const seniorFrom = rate < 1.75 ? (toLocalDateInputValue(getSeniorRateStartDate({ joiningDate })) || null) : null;
+      const usedDays2027 = Number(document.getElementById('agent-used-days').value || 0);
+      const casualUsedDays2027 = Number(document.getElementById('agent-casual-days').value || 0);
 
       unmarkAgentAsDeleted(empId);
 
       let agent = existingId ? agents.find(a => a.id === existingId) : null;
       if (agent) {
-        Object.assign(agent, { empId, name, lob, supervisor, joiningDate, rate, seniorFrom, usedDays, casualUsedDays });
+        Object.assign(agent, { empId, name, lob, supervisor, joiningDate, rate, seniorFrom, usedDays: 0, casualUsedDays: 0, usedDays2027, casualUsedDays2027 });
       } else {
         agent = {
           id: `emp_${empId}`,
@@ -4109,10 +4857,10 @@
           seniorFrom,
           role: 'agent',
           password: '',
-          usedDays,
-          casualUsedDays,
-          usedDays2027: 0,
-          casualUsedDays2027: 0,
+          usedDays: 0,
+          casualUsedDays: 0,
+          usedDays2027,
+          casualUsedDays2027,
           metrics: buildDefaultMetrics()
         };
         agents.push(agent);
@@ -4165,7 +4913,7 @@
     async function adjustAgentLeave(agentId, leaveCategory, delta) {
       const agent = agents.find(a => a.id === agentId);
       if (!agent) return;
-      const is2027 = currentDatePreset === 'cycle2027';
+      const is2027 = true;
 
       if (leaveCategory === 'annual') {
         if (is2027) {
@@ -4325,6 +5073,127 @@
       reader.readAsText(file);
     }
 
+    let pendingMonthlyUsageRows = null;
+
+    function openMonthlyUsageUploadModal() {
+      pendingMonthlyUsageRows = null;
+      const fileInput = document.getElementById('monthly-usage-csv');
+      const preview = document.getElementById('monthly-usage-preview');
+      const saveBtn = document.getElementById('monthly-usage-save-btn');
+      if (fileInput) fileInput.value = '';
+      if (preview) { preview.innerHTML = ''; preview.classList.add('hidden'); }
+      if (saveBtn) saveBtn.disabled = true;
+      const today = getLiveToday();
+      const previousMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      if (previousMonth.getFullYear() === 2027) {
+        document.getElementById('monthly-usage-month').value =
+          `${previousMonth.getFullYear()}-${String(previousMonth.getMonth()+1).padStart(2,'0')}`;
+      }
+      document.getElementById('monthly-usage-upload-modal')?.classList.remove('hidden');
+    }
+
+    function closeMonthlyUsageUploadModal() {
+      document.getElementById('monthly-usage-upload-modal')?.classList.add('hidden');
+    }
+
+    function parseCSVRows(textValue) {
+      const rows = [];
+      let row = [], cell = '', quoted = false;
+      const input = String(textValue || '').replace(/^\uFEFF/, '');
+      for (let i = 0; i < input.length; i++) {
+        const ch = input[i], next = input[i + 1];
+        if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') quoted = !quoted;
+        else if (ch === ',' && !quoted) { row.push(cell.trim()); cell = ''; }
+        else if ((ch === '\n' || ch === '\r') && !quoted) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim()); cell = '';
+          if (row.some(v => v !== '')) rows.push(row);
+          row = [];
+        } else cell += ch;
+      }
+      row.push(cell.trim());
+      if (row.some(v => v !== '')) rows.push(row);
+      return rows;
+    }
+
+    function previewMonthlyUsageCSV(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const matrix = parseCSVRows(reader.result);
+        if (matrix.length < 2) { showToast('CSV is empty or has no data rows.', true); return; }
+        const headers = matrix[0].map(h => h.toLowerCase().replace(/[^a-z]/g, ''));
+        const idIdx = headers.findIndex(h => ['id','empid','employeeid'].includes(h));
+        const annualIdx = headers.findIndex(h => ['annualleave','annual','an'].includes(h));
+        const casualIdx = headers.findIndex(h => ['casualleave','casual','cl'].includes(h));
+        if (idIdx < 0 || annualIdx < 0 || casualIdx < 0) {
+          showToast('CSV headers must include ID, Annual Leave, and Casual Leave.', true); return;
+        }
+        const parsed = [], errors = [], seen = new Set();
+        matrix.slice(1).forEach((r, i) => {
+          const id = String(r[idIdx] || '').trim();
+          if (!id) return;
+          const agent = agents.find(a => String(a.empId) === id);
+          const annual = Number(r[annualIdx] || 0), casual = Number(r[casualIdx] || 0);
+          if (!agent) errors.push(`Row ${i+2}: unknown Employee ID ${id}`);
+          else if (seen.has(id)) errors.push(`Row ${i+2}: duplicate Employee ID ${id}`);
+          else if (!Number.isFinite(annual) || !Number.isFinite(casual) || annual < 0 || casual < 0) errors.push(`Row ${i+2}: leave values must be non-negative numbers`);
+          else { seen.add(id); parsed.push({ empId:id, name:agent.name, annual, casual }); }
+        });
+        const preview = document.getElementById('monthly-usage-preview');
+        preview.classList.remove('hidden');
+        preview.innerHTML = `<div class="font-bold text-white mb-2">${parsed.length} valid agents • ${errors.length} errors</div>` +
+          parsed.map(x => `<div class="flex justify-between gap-3 py-1 border-b border-white/5"><span>#${escapeHtml(x.empId)} ${escapeHtml(x.name)}</span><span class="font-mono shrink-0"><span class="text-cyan-300">${formatNum(x.annual)} AN</span> • <span class="text-amber-300">${formatNum(x.casual)} CL</span></span></div>`).join('') +
+          (errors.length ? `<div class="mt-2 text-rose-300">${errors.map(escapeHtml).join('<br>')}</div>` : '');
+        pendingMonthlyUsageRows = errors.length || !parsed.length ? null : parsed;
+        document.getElementById('monthly-usage-save-btn').disabled = !pendingMonthlyUsageRows;
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadMonthlyUsageTemplate() {
+      const csv = 'ID,Agent Name,Annual Leave,Casual Leave\n522,Mostafa Adel,1,0\n';
+      const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'Monthly_Leave_Usage_Template.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function saveMonthlyUsageUpload() {
+      if (!pendingMonthlyUsageRows?.length) return;
+      const leaveMonth = document.getElementById('monthly-usage-month').value;
+      if (!/^2027-(0[1-9]|1[0-2])$/.test(leaveMonth)) { showToast('Select a month in 2027.', true); return; }
+      const [year, month] = leaveMonth.split('-').map(Number);
+      const deductionDate = new Date(year, month, 1);
+      const today = getLiveToday();
+      if (deductionDate > today) { showToast('This month’s usage can only be uploaded from the following month onward.', true); return; }
+
+      const updates = pendingMonthlyUsageRows.map(row => {
+        const agent = agents.find(a => String(a.empId) === row.empId);
+        if (!agent) return null;
+        agent.monthlyLeaveUsage2027 = agent.monthlyLeaveUsage2027 || {};
+        // Replace the selected month record, so re-uploading never deducts twice.
+        agent.monthlyLeaveUsage2027[leaveMonth] = {
+          annual: row.annual, casual: row.casual,
+          updatedAt: new Date().toISOString()
+        };
+        return agent;
+      }).filter(Boolean);
+
+      try {
+        for (const agent of updates) await saveSingleAgentToCloud(agent);
+        saveAgentsToLocal();
+        refreshActiveViews();
+        renderAnalyticsPage();
+        showToast(`Saved ${updates.length} agents for ${leaveMonth}. Balances recalculated; this month’s upload replaces its previous values.`);
+        closeMonthlyUsageUploadModal();
+      } catch (err) {
+        showToast(`Upload could not be fully saved: ${err?.message || 'sync error'}`, true);
+      }
+    }
+
     function openSaveMonthlyLeavesModal() {
       const affected = [];
       let totalAn = 0;
@@ -4422,8 +5291,6 @@
       clearLeaderInspectAgent,
       switchAdminWorkspaceTab,
       switchEmployeePortalTab,
-      setDatePreset,
-      setEmployeeDatePreset,
       setEmployeeCycle2027Month,
       setCycle2027Month,
       renderDashboard,
@@ -4431,7 +5298,6 @@
       resetAllJoiningDatesToCanonical,
       adjustAgentLeave,
       renderAgentMetricsTable,
-      setAnalyticsYear,
       renderAnalyticsPage,
       renderManageUsersTable,
       updateUserAccessRole,
@@ -4458,6 +5324,11 @@
       toggleGoogleSheetAutoSync,
       openSaveMonthlyLeavesModal,
       closeSaveMonthlyLeavesModal,
+      openMonthlyUsageUploadModal,
+      closeMonthlyUsageUploadModal,
+      previewMonthlyUsageCSV,
+      downloadMonthlyUsageTemplate,
+      saveMonthlyUsageUpload,
       confirmSaveMonthlyLeavesAndRollover,
       startNewMonthRollover,
       exportSummaryCSV,
