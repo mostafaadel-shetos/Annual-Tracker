@@ -1674,6 +1674,7 @@
     const LOCAL_DELETED_AGENTS_KEY = 'tempo_deleted_agents_v1';
     const LOCAL_SHEET_CFG_KEY = 'tempo_sheet_cfg_v4';
     const LOCAL_REQUESTS_STORAGE_KEY = 'tempo_leave_requests_v1';
+    const LOGIN_SESSION_STORAGE_KEY = 'tempo_agent_metric_tracker_login_v1';
     const WORKFORCE_DEFAULT_EMAILS = ['mostafa.adel@tempo.fit', 'halim@tempo.fit'];
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'agent-metric-tracker';
@@ -2914,6 +2915,7 @@
 
     async function initCloudStorage() {
       loadAgentsFromLocalFallback();
+      restoreLoginSession();
       setupGoogleSheetAutoSyncLoop();
 
       if (typeof __firebase_config === 'undefined') {
@@ -3473,8 +3475,27 @@
       if (target) renderEmployeePortal(target);
     }
 
+    function restoreLoginSession() {
+      try {
+        const savedEmpId = localStorage.getItem(LOGIN_SESSION_STORAGE_KEY);
+        if (!savedEmpId) return;
+        const savedUser = agents.find(a => String(a.empId) === String(savedEmpId));
+        if (savedUser) {
+          completeSignIn(savedUser);
+        } else {
+          // Clear stale sessions if the saved employee is no longer in the active roster.
+          localStorage.removeItem(LOGIN_SESSION_STORAGE_KEY);
+        }
+      } catch (_) {
+        // If browser storage is unavailable, continue to the normal sign-in screen.
+      }
+    }
+
     function completeSignIn(user) {
       currentSessionUser = user;
+      try {
+        localStorage.setItem(LOGIN_SESSION_STORAGE_KEY, String(user.empId));
+      } catch (_) {}
       isAdminInAgentView = false;
       adminPreviewAgentId = null;
       leaderInspectedAgentId = null;
@@ -3504,6 +3525,9 @@
 
     function signOutSession() {
       currentSessionUser = null;
+      try {
+        localStorage.removeItem(LOGIN_SESSION_STORAGE_KEY);
+      } catch (_) {}
       isAdminInAgentView = false;
       leaderInspectedAgentId = null;
       document.getElementById('admin-workspace-view').classList.add('hidden');
