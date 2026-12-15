@@ -2845,9 +2845,9 @@
 
     function mergeWithCanonicalAgent(raw) {
       let empId = String(raw.empId || '').trim();
-      let canon = CANONICAL_BY_NAME[normalizeAgentName(raw.name)];
-      if (canon) empId = String(canon.empId);
-      else canon = CANONICAL_BY_EMP_ID[empId];
+      // Employee ID is authoritative. Names can legitimately change in the Google Sheet.
+      let canon = CANONICAL_BY_EMP_ID[empId] || CANONICAL_BY_NAME[normalizeAgentName(raw.name)];
+      if (!empId && canon) empId = String(canon.empId);
       if (!canon) {
         if (CANONICAL_BY_EMP_ID[empId]) return null;
         const sanitizedRate = empId === '234' ? 2.5 : (Number(raw.rate) === 2.5 ? 1.75 : Number(raw.rate || 1.25));
@@ -2872,10 +2872,10 @@
         ...raw,
         id: `emp_${empId}`,
         empId,
-        name: canon.name,
+        name: String(raw.name || '').trim() || canon.name,
         email: canon.email || raw.email,
-        lob: canon.lob,
-        supervisor: canon.supervisor,
+        lob: raw.lob || canon.lob,
+        supervisor: String(raw.supervisor || '').trim() || canon.supervisor,
         joiningDate: resolvedJoiningDate,
         rate: resolvedRate,
         seniorFrom: resolvedSeniorFrom,
@@ -3130,8 +3130,14 @@
 
         const headers = matrix[headerIdx].map(h => String(h || '').trim().toLowerCase());
         const findCol = (regex) => headers.findIndex(h => regex.test(h));
+        // Normalize punctuation/spacing so headers such as 'SPV Name', 'SPV_Name',
+        // 'SPV-Name' and 'Supervisor Name' all resolve to the same field.
+        const normalizedHeaders = headers.map(h => h.replace(/[^a-z0-9]/g, ''));
+        const findNamedCol = (aliases) => normalizedHeaders.findIndex(h => aliases.includes(h));
 
         const idIdx = findCol(/^id$/);
+        const nameIdx = findNamedCol(['agentname', 'name']);
+        const spvIdx = findNamedCol(['spvname', 'spv', 'supervisorname', 'supervisor', 'teamleadname', 'teamlead', 'leadname', 'reportingmanager']);
         const attIdx = findCol(/attendance/);
         const adhIdx = findCol(/adherence/);
         const absIdx = findCol(/absent/);
@@ -3151,6 +3157,8 @@
         const utilIdx = findCol(/util/);
 
         let updatedCount = 0;
+        let updatedNameCount = 0;
+        let updatedSpvCount = 0;
         for (let r = headerIdx + 1; r < matrix.length; r++) {
           const row = matrix[r];
           const rawId = String(row[idIdx] || '').replace(/^#/, '').trim();
@@ -3164,6 +3172,23 @@
             const v = String(row[idx] || '').replace(/[^0-9.-]/g, '');
             return v === '' || isNaN(Number(v)) ? 0 : Number(v);
           };
+
+          // The sheet is the source of truth for agent identity fields.
+          // Employee ID is the stable match key; never remap an agent by name.
+          const sheetName = nameIdx >= 0 ? String(row[nameIdx] || '').trim() : '';
+          const sheetSupervisor = spvIdx >= 0 ? String(row[spvIdx] || '').trim() : '';
+          let identityChanged = false;
+          if (sheetName && agent.name !== sheetName) {
+            agent.name = sheetName;
+            updatedNameCount++;
+            identityChanged = true;
+          }
+          if (sheetSupervisor && agent.supervisor !== sheetSupervisor) {
+            agent.supervisor = sheetSupervisor;
+            updatedSpvCount++;
+            identityChanged = true;
+          }
+          if (identityChanged) saveSingleAgentToCloud(agent);
 
           const attVal = attIdx >= 0 && row[attIdx] ? String(row[attIdx]).trim() : agent.metrics.attendancePct;
           const adhVal = adhIdx >= 0 && row[adhIdx] && row[adhIdx] !== '-' ? String(row[adhIdx]).trim() : agent.metrics.adherencePct;
@@ -3205,7 +3230,10 @@
         refreshActiveViews();
 
         if (!silent) {
-          showToast(`Synced ${updatedCount} agents from Google Sheet!`);
+          const spvStatus = spvIdx >= 0
+            ? `SPV updated: ${updatedSpvCount}`
+            : 'SPV column not found (expected SPV Name / Supervisor)';
+          showToast(`Synced ${updatedCount} agents. Names updated: ${updatedNameCount}. ${spvStatus}.`, spvIdx < 0);
         }
       } catch (err) {
         if (!silent) showToast('Sync check completed using cached roster.', true);
